@@ -36,7 +36,7 @@
   let role = null, qui = null;
   function roleDe(mail) {
     if (compte && mail === compte.email) return 'admin';
-    const m = EQ.find(x => x.email === mail); return m ? m.role : null;
+    const m = EQ.find(x => x.email === mail); return m && ['admin', 'editeur', 'porte'].includes(m.role) ? m.role : null;
   }
   const PEUT = { admin: () => true, editeur: s => s !== 'equipe', porte: s => s === 'guestlist' };
 
@@ -159,6 +159,7 @@
       <main>${contenu}</main></div>`;
   }
   function affiche() {
+    if (!role || !PEUT[role]) return ecranAcces();   // pas (ou plus) connecté : écran de connexion, jamais de plantage
     if (!PEUT[role](section)) section = SECTIONS.find(([k]) => PEUT[role](k))[0];
     const f = { apercu, boite, emails, audiencePage, demandes, boutique, guestlist, votes, communaute, equipe, outils }[section === 'audience' ? 'audiencePage' : section];
     coquille(f ? f() : '');
