@@ -30,6 +30,7 @@
   };
   const efface = k => op('readwrite', st => st.delete(k));
   const toutEfface = () => op('readwrite', st => st.clear());
+  const toutesCles = () => op('readonly', st => st.getAllKeys());
   const toutLit = () => op('readonly', st => st.getAllKeys()).then(cles => Promise.all(cles.map(async k => [k, await op('readonly', st => st.get(k))])));
   let minuteur;
   function signale() {
@@ -38,7 +39,7 @@
     t.classList.add('ouvert'); clearTimeout(minuteur); minuteur = setTimeout(() => t.classList.remove('ouvert'), 1800);
   }
 
-  let reglages = { textes: {}, libres: {}, couleurs: {}, logoTexte: null, djs: null, prix: {}, xceed: null, date: null, ordre: null, masques: [], styles: {}, liens: {} };
+  let reglages = { textes: {}, libres: {}, couleurs: {}, logoTexte: null, djs: null, prix: {}, xceed: null, date: null, ordre: null, masques: [], styles: {}, liens: {}, blocs: [] };
   const sauve = () => ecrit('reglages', reglages);
   const urls = {};
   const url = (cle, blob) => { if (urls[cle]) URL.revokeObjectURL(urls[cle]); return (urls[cle] = URL.createObjectURL(blob)); };
@@ -53,12 +54,24 @@
   .adm-style .ligne-reg{display:flex;align-items:center;gap:8px}
   .adm-style .ligne-reg input[type=range]{flex:1;accent-color:var(--or)}
   .adm-style .ligne-reg input[type=color]{width:52px;flex:none}
-  .adm-style select{-webkit-appearance:none;appearance:none;font:400 15px var(--texte);color:#ffeadb;background:#1d0b0b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ffb43c' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;border:1px solid rgba(255,234,219,.2);border-radius:10px;padding:10px 36px 10px 12px;text-transform:none;letter-spacing:0}
-  .adm-style select option{background:#1d0b0b;color:#ffeadb}
+  .adm-corps select{-webkit-appearance:none;appearance:none;font:400 15px var(--texte);color:#ffeadb;background:#1d0b0b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ffb43c' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;border:1px solid rgba(255,234,219,.2);border-radius:10px;padding:10px 36px 10px 12px;text-transform:none;letter-spacing:0}
+  .adm-corps select option{background:#1d0b0b;color:#ffeadb}
   .adm-style input[type=color]{-webkit-appearance:none;appearance:none;height:42px;border:1px solid rgba(255,234,219,.25)!important;border-radius:10px;background:#1d0b0b!important;color:#ffeadb;padding:3px!important;cursor:pointer}
   .adm-style input[type=color]::-webkit-color-swatch-wrapper{padding:0}
   .adm-style input[type=color]::-webkit-color-swatch{border:0;border-radius:7px}
   .adm-style .val{min-width:48px;text-align:right;color:var(--creme);letter-spacing:0}
+  .adm-bloc-champ{display:flex;flex-direction:column;gap:6px}
+  .adm-bloc-champ .deux{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .adm-bloc-champ .deux span{font-size:10px;color:var(--gris);letter-spacing:.1em}
+  .adm-item{border:1px solid rgba(255,234,219,.14);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;background:rgba(255,234,219,.03)}
+  .adm-item-tete{display:flex;align-items:center;gap:6px}.adm-item-tete b{flex:1;font-size:13px;color:var(--creme);letter-spacing:0;text-transform:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .adm-item-tete .adm-b{min-height:30px;padding:0 10px}
+  .adm-mini{width:64px;height:64px;object-fit:cover;border-radius:10px;background:#000}
+  .adm-biblio{display:grid;grid-template-columns:1fr;gap:8px}
+  .adm-biblio button{text-align:left;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,234,219,.16);background:rgba(255,234,219,.04);color:var(--creme);cursor:pointer;font:400 13px var(--texte);line-height:1.4}
+  .adm-biblio button:hover{border-color:var(--or)}.adm-biblio b{display:block;font:800 14px var(--titre);text-transform:uppercase;margin-bottom:3px}
+  .adm-demande{border-bottom:1px solid rgba(255,234,219,.1);padding:10px 0;font-size:13px;line-height:1.5;text-transform:none;letter-spacing:0;color:var(--creme)}
+  .adm-demande small{color:var(--gris);display:block}
   .adm-enregistre{position:fixed;left:50%;bottom:24px;z-index:160;transform:translate(-50%,20px);opacity:0;pointer-events:none;padding:10px 18px;border-radius:999px;background:#1e8a4c;color:#fff;font:600 14px var(--texte);transition:opacity .25s,transform .25s;box-shadow:0 8px 30px rgba(0,0,0,.4)}
   .adm-enregistre.ouvert{opacity:1;transform:translate(-50%,0)}
   @media (max-width:960px){.adm-enregistre{bottom:96px}}
@@ -106,7 +119,10 @@
     <button class="adm-b" data-action="theme">Thème</button>
     <button class="adm-b" data-action="video">Vidéo</button>
     <button class="adm-b" data-action="musique">Musique</button>
+    <button class="adm-b plein" data-action="ajout">＋ Bloc</button>
     <button class="adm-b" data-action="sections">Sections</button>
+    <button class="adm-b" data-action="demandes">Demandes</button>
+    <a class="adm-b" href="admin.html" style="display:inline-flex;align-items:center;text-decoration:none">Tableau de bord</a>
     <button class="adm-b" data-action="sauvegarde">Sauvegarde</button>
     <button class="adm-b danger" data-action="reinit">Tout annuler</button>
     <button class="adm-b plein" data-action="quitter">Quitter</button>`;
@@ -159,9 +175,10 @@
     document.querySelectorAll('.cristal').forEach(el => el.dataset.edit = 'cristal');
     document.querySelectorAll('[data-prix]').forEach((el, i) => el.dataset.edit = 'prix:' + i);
     sections().forEach(sec => sec.dataset.section = sec.dataset.section || cleSection(sec));
+    document.querySelectorAll('#page-home > .bloc').forEach(sec => sec.dataset.edit = 'bloc:' + sec.dataset.bloc);
     // tout autre texte « feuille » de la page devient modifiable
     document.querySelectorAll('main *, footer *, header .droite *').forEach(el => {
-      if (el.dataset.edit || el.closest('[data-edit^="t:"],.defile,.rebours,script,style,svg,.adm-barre,.adm-panneau')) return;
+      if (el.dataset.edit || el.closest('[data-edit^="t:"],.defile,.rebours,.bloc,.bl-panier,.bl-panier-btn,script,style,svg,.adm-barre,.adm-panneau')) return;
       if (el.children.length === 0 && el.textContent.trim() && !/^(IMG|VIDEO|CANVAS|INPUT|TEXTAREA|BUTTON)$/.test(el.tagName))
         el.dataset.edit = 'libre:' + chemin(el);
     });
@@ -183,9 +200,201 @@
     return sec.id || (t ? t.dataset.t.split('.')[0] : sec.className.split(' ')[0]) || 'section';
   }
   const nomSection = sec => {
+    if (sec.classList.contains('bloc')) { const b = reglages.blocs.find(x => x.id === sec.dataset.bloc); const ty = b && GB.TYPES[b.type]; const ti = b && b.d && (b.d.titre || b.d.texte); return (ty ? ty.nom : 'Bloc') + (ti && (ti.en || ti.fr) ? ' : ' + (ti.en || ti.fr) : ''); }
     const t = sec.querySelector('h2,[data-t$=".title"],[data-t$=".kicker"]');
     return ({ defile: 'Défilé des DJs', bande: 'Bande « No hay perreo »' }[sec.dataset.section]) || (t ? t.textContent.trim() : sec.dataset.section);
   };
+
+  /* ---------- blocs ajoutés par l'admin (bibliothèque : blocs.js) ---------- */
+  const GB = window.GasolinaBlocs;
+  const BASE_MEDIAS = (() => { const i = document.querySelector('.mur img'); return new URL('.', new URL(i ? i.getAttribute('src') : 'medias-web/accueil/x', location.href)).href; })();
+  const mediasBlocs = {};               // id -> { chemin -> adresse blob }
+  const cleMedia = (id, chemin) => 'media:bloc:' + id + ':' + chemin;
+  // chemins des images / vidéos d'un bloc : "photo" ou "artistes.<idItem>.photo"
+  function cheminsMedias(bloc) {
+    const t = GB.TYPES[bloc.type], out = [];
+    if (!t) return out;
+    for (const c of t.champs) {
+      if (c.t === 'img' || c.t === 'video') out.push([c.k, bloc.d[c.k]]);
+      if (c.t === 'liste') for (const it of (bloc.d[c.k] || [])) for (const sc of c.champs) if (sc.t === 'img' || sc.t === 'video') out.push([c.k + '.' + it._id + '.' + sc.k, it[sc.k]]);
+    }
+    return out;
+  }
+  async function prepareMedias(bloc) {
+    const m = mediasBlocs[bloc.id] = mediasBlocs[bloc.id] || {};
+    for (const [ch, v] of cheminsMedias(bloc)) {
+      if (v && v.idb) { if (!m[ch] || m[ch].n !== v.n) { const b = await lit(cleMedia(bloc.id, ch)); if (b) m[ch] = { u: url('bloc:' + bloc.id + ':' + ch, b), n: v.n }; else delete m[ch]; } }
+      else delete m[ch];
+    }
+  }
+  const imgDe = bloc => (ch, v) => (mediasBlocs[bloc.id] && mediasBlocs[bloc.id][ch] && v && v.idb) ? mediasBlocs[bloc.id][ch].u : (v && typeof v.src === 'string' && /^[\w.-]+$/.test(v.src) ? BASE_MEDIAS + v.src : '');
+  function rendBlocs() {
+    if (!GB) return;
+    const home = document.getElementById('page-home'), fin = home.querySelector(':scope > .appel');
+    const ids = new Set(reglages.blocs.map(b => b.id));
+    home.querySelectorAll(':scope > .bloc').forEach(sec => { if (!ids.has(sec.dataset.bloc)) sec.remove(); });
+    for (const b of reglages.blocs) {
+      if (!GB.TYPES[b.type]) continue;
+      let sec = home.querySelector(`:scope > .bloc[data-bloc="${CSS.escape(b.id)}"]`);
+      if (!sec) {
+        sec = document.createElement('section');
+        sec.className = 'bloc bloc-' + b.type; sec.dataset.bloc = b.id; sec.dataset.section = 'bloc-' + b.id; sec.dataset.edit = 'bloc:' + b.id;
+        home.insertBefore(sec, fin || null);
+      }
+      sec.innerHTML = GB.rendu(b, imgDe(b));
+    }
+    if (window.GasolinaCommu) window.GasolinaCommu.hydrate();
+  }
+  async function appliqueBlocs() {
+    if (!GB) return;
+    reglages.blocs = (Array.isArray(reglages.blocs) ? reglages.blocs : []).filter(b => b && typeof b.id === 'string' && /^[\w-]+$/.test(b.id) && GB.TYPES[b.type] && b.d && typeof b.d === 'object');
+    for (const b of reglages.blocs) await prepareMedias(b);
+    rendBlocs();
+  }
+  // lecture / écriture d'une valeur par chemin
+  const valeurA = (d, ch) => { const [k, id, sk] = ch.split('.'); if (!id) return d[k]; const it = (d[k] || []).find(x => x._id === id); return it ? it[sk] : undefined; };
+  const metA = (d, ch, v) => { const [k, id, sk] = ch.split('.'); if (!id) { d[k] = v; return; } const it = (d[k] || []).find(x => x._id === id); if (it) it[sk] = v; };
+
+  function editeAjout() {
+    const types = Object.entries(GB.TYPES);
+    ouvrePanneau('Ajouter un bloc', `<p class="note">Le bloc s'ajoute à l'accueil, avant le dernier appel aux tickets. Ensuite, « Sections » permet de le déplacer ou de le masquer.</p>
+      <div class="adm-biblio">${types.map(([k, t]) => `<button type="button" data-type="${k}"><b>${echappe(t.nom)}</b>${echappe(t.aide)}</button>`).join('')}</div>`, []);
+    champ('.adm-biblio').onclick = async e => {
+      const b = e.target.closest('[data-type]'); if (!b) return;
+      const bloc = GB.nouveau(b.dataset.type);
+      reglages.blocs.push(bloc);
+      if (reglages.ordre) { const i = reglages.ordre.indexOf('end'); reglages.ordre.splice(i < 0 ? reglages.ordre.length : i, 0, 'bloc-' + bloc.id); }
+      await sauve(); await appliqueBlocs(); appliqueSections(); appliqueStyles();
+      const sec = document.querySelector(`.bloc[data-bloc="${bloc.id}"]`);
+      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      courant = sec; editeBloc(bloc.id);
+    };
+  }
+
+  function editeBloc(id) {
+    const bloc = reglages.blocs.find(b => b.id === id); if (!bloc) return;
+    const type = GB.TYPES[bloc.type];
+    const brouillon = JSON.parse(JSON.stringify(bloc.d));
+    const fichiers = {};                       // chemin -> File choisi
+    const apercus = {};                        // chemin -> adresse d'aperçu
+    const imgB = imgDe(bloc);
+    const html2 = (c, v, ch, long) => `<div class="adm-bloc-champ"><label>${echappe(c.label)}</label><div class="deux">
+        ${['en', 'es'].map(l => `<div><span>${l === 'en' ? 'ANGLAIS' : 'ESPAGNOL'}</span>${long ? `<textarea data-ch="${ch}" data-l="${l}">${echappe(v && v[l])}</textarea>` : `<input type="text" data-ch="${ch}" data-l="${l}" value="${echappe(v && v[l])}">`}</div>`).join('')}</div></div>`;
+    function champHtml(c, v, ch) {
+      if (c.t === 't2') return html2(c, v, ch, false);
+      if (c.t === 'l2') return html2(c, v, ch, true);
+      if (c.t === 'txt') return `<label>${echappe(c.label)}<input type="text" data-ch="${ch}" value="${echappe(v)}"></label>`;
+      if (c.t === 'lien') return `<label>${echappe(c.label)}<input type="url" data-ch="${ch}" data-lien value="${echappe(v)}" placeholder="https://…"></label>`;
+      if (c.t === 'prix' || c.t === 'nb') return `<label>${echappe(c.label)}<input type="number" data-ch="${ch}" data-nombre min="0" step="${c.t === 'prix' ? '0.5' : '1'}" value="${v === null || v === undefined ? '' : echappe(v)}"></label>`;
+      if (c.t === 'choix') return `<label>${echappe(c.label)}<select data-ch="${ch}" class="adm-select">${c.options.map(([k, n]) => `<option value="${k}" ${v === k ? 'selected' : ''}>${echappe(n)}</option>`).join('')}</select></label>`;
+      if (c.t === 'img' || c.t === 'video') {
+        const src = apercus[ch] || (fichiers[ch] === null ? '' : imgB(ch, v));
+        const mini = src ? (c.t === 'img' ? `<img class="adm-mini" src="${echappe(src)}" alt="">` : `<video class="adm-mini" src="${echappe(src)}" muted></video>`) : '<span class="note">Aucun fichier</span>';
+        return `<div class="adm-bloc-champ"><label>${echappe(c.label)}</label><div style="display:flex;gap:10px;align-items:center">${mini}
+          <input type="file" data-fichier="${ch}" data-genre="${c.t}" accept="${c.t === 'img' ? 'image/*' : 'video/mp4,video/webm,video/quicktime'}" style="flex:1;min-width:0">
+          ${src ? `<button type="button" class="adm-b" data-retire-fichier="${ch}">Retirer</button>` : ''}</div></div>`;
+      }
+      return '';
+    }
+    function formulaire() {
+      return type.champs.map(c => {
+        if (c.t !== 'liste') return champHtml(c, brouillon[c.k], c.k);
+        const items = brouillon[c.k] || [];
+        return `<div class="adm-bloc-champ"><label>${echappe(c.label)} (${items.length})</label>${items.map((it, i) => {
+          const titre = it.nom ? (typeof it.nom === 'object' ? it.nom.en : it.nom) : (it.q ? it.q.en : (it.date || 'Élément ' + (i + 1)));
+          return `<div class="adm-item"><div class="adm-item-tete"><b>${echappe(titre || 'Élément ' + (i + 1))}</b>
+            <button type="button" class="adm-b" data-item-monte="${c.k}.${it._id}" ${i === 0 ? 'disabled' : ''} aria-label="Monter">↑</button>
+            <button type="button" class="adm-b" data-item-descend="${c.k}.${it._id}" ${i === items.length - 1 ? 'disabled' : ''} aria-label="Descendre">↓</button>
+            <button type="button" class="adm-b danger" data-item-retire="${c.k}.${it._id}" aria-label="Retirer">✕</button></div>
+            ${c.champs.map(sc => champHtml(sc, it[sc.k], c.k + '.' + it._id + '.' + sc.k)).join('')}</div>`; }).join('')}
+          <button type="button" class="adm-b" data-item-ajoute="${c.k}">＋ ${echappe(c.ajout || 'Ajouter')}</button></div>`;
+      }).join('') + '<p class="note adm-bloc-err" style="color:#ffb3ab"></p>';
+    }
+    function collecte() {
+      panneau.querySelectorAll('[data-ch]').forEach(i => {
+        const ch = i.dataset.ch;
+        if (i.dataset.l) { const v = valeurA(brouillon, ch); const o = v && typeof v === 'object' ? v : { en: '', es: '' }; o[i.dataset.l] = i.value; metA(brouillon, ch, o); }
+        else if (i.dataset.nombre !== undefined) metA(brouillon, ch, i.value === '' ? null : Math.max(0, +i.value));
+        else metA(brouillon, ch, i.value.trim ? (i.dataset.lien !== undefined ? i.value.trim() : i.value) : i.value);
+      });
+    }
+    function dessine() {
+      const corps = panneau.querySelector('#adm-bloc'); const y = panneau.querySelector('.adm-corps').scrollTop;
+      corps.innerHTML = formulaire(); panneau.querySelector('.adm-corps').scrollTop = y;
+    }
+    let confirmeSuppr = false;
+    ouvrePanneau(type.nom, `<p class="note">${echappe(type.aide)}</p><div id="adm-bloc" style="display:flex;flex-direction:column;gap:14px">${formulaire()}</div>`, [
+      ['Supprimer le bloc', async () => {
+        const b = [...panneau.querySelectorAll('.adm-pied .adm-b')].find(x => /Supprimer|Confirmer/.test(x.textContent));
+        if (!confirmeSuppr) { confirmeSuppr = true; if (b) { b.textContent = 'Confirmer la suppression'; b.classList.add('danger'); } return; }
+        reglages.blocs = reglages.blocs.filter(x => x.id !== id);
+        if (reglages.ordre) reglages.ordre = reglages.ordre.filter(k => k !== 'bloc-' + id);
+        for (const k of await toutesCles()) if (String(k).startsWith('media:bloc:' + id + ':')) await efface(k);
+        delete mediasBlocs[id];
+        fermePanneau(); await sauve(); rendBlocs();
+      }],
+      ['Enregistrer', async () => {
+        collecte();
+        const err = panneau.querySelector('.adm-bloc-err');
+        const mauvais = [...panneau.querySelectorAll('[data-lien]')].find(i => i.value.trim() && !GB.lienSur(i.value));
+        if (mauvais) { err.textContent = 'Lien refusé : « ' + mauvais.value + ' ». Il doit commencer par https://, mailto:, tel: ou #.'; mauvais.focus(); return; }
+        for (const [ch, f] of Object.entries(fichiers)) {
+          if (f === null) { await efface(cleMedia(id, ch)); metA(brouillon, ch, null); continue; }
+          const genre = panneau.querySelector(`[data-fichier="${CSS.escape(ch)}"]`)?.dataset.genre === 'video' ? 'video' : 'image';
+          if (tropGros(f, genre)) return;
+          await ecrit(cleMedia(id, ch), f); metA(brouillon, ch, { idb: true, n: Date.now() });
+        }
+        // médias d'éléments retirés de la liste
+        const valides = new Set(cheminsMedias({ ...bloc, d: brouillon }).map(([ch]) => cleMedia(id, ch)));
+        for (const k of await toutesCles()) if (String(k).startsWith('media:bloc:' + id + ':') && !valides.has(k)) await efface(k);
+        bloc.d = brouillon;
+        await prepareMedias(bloc); rendBlocs(); fermePanneau(); await sauve();
+      }, 'plein']]);
+    const zone = panneau.querySelector('#adm-bloc');
+    zone.addEventListener('change', e => {
+      const f = e.target.closest('[data-fichier]'); if (!f || !f.files[0]) return;
+      collecte(); fichiers[f.dataset.fichier] = f.files[0]; apercus[f.dataset.fichier] = URL.createObjectURL(f.files[0]); dessine();
+    });
+    zone.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      collecte();
+      if (b.dataset.retireFichier) { fichiers[b.dataset.retireFichier] = null; delete apercus[b.dataset.retireFichier]; }
+      const liste = (k) => (brouillon[k] = brouillon[k] || []);
+      if (b.dataset.itemAjoute) { const c = type.champs.find(x => x.k === b.dataset.itemAjoute); liste(c.k).push({ _id: GB.nouvelId(), ...GB.defaut(c.champs) }); }
+      for (const act of ['itemMonte', 'itemDescend', 'itemRetire']) if (b.dataset[act]) {
+        const [k, iid] = b.dataset[act].split('.'), l = liste(k), i = l.findIndex(x => x._id === iid);
+        if (act === 'itemRetire') l.splice(i, 1);
+        if (act === 'itemMonte' && i > 0) [l[i - 1], l[i]] = [l[i], l[i - 1]];
+        if (act === 'itemDescend' && i < l.length - 1) [l[i + 1], l[i]] = [l[i], l[i + 1]];
+      }
+      dessine();
+    });
+  }
+
+  // demandes envoyées par les visiteurs (démo : gardées sur cet appareil)
+  const NOMS_DEMANDES = { newsletter: 'Inscription newsletter', reservation: 'Demande de table / anniversaire', contact: 'Message booking / presse', commande: 'Commande boutique (non payée, démo)' };
+  if (GB) GB.recoit = async (type, donnees) => {
+    const l = (await lit('formulaires')) || [];
+    l.unshift({ type, donnees, date: new Date().toISOString() });
+    await ecrit('formulaires', l.slice(0, 500));
+  };
+  async function editeDemandes() {
+    const l = (await lit('formulaires')) || [];
+    const ligne = (x, i) => {
+      const d = x.donnees || {};
+      const detail = x.type === 'commande'
+        ? (d.articles || []).map(a => `${a.qte} × ${a.nom}${a.taille ? ' (' + a.taille + ')' : ''}`).join(', ') + ' · total ' + (+d.total || 0).toFixed(2) + ' €'
+        : Object.entries(d).filter(([k]) => k !== 'accord').map(([k, v]) => k + ' : ' + v).join(' · ');
+      return `<div class="adm-demande"><small>${echappe(new Date(x.date).toLocaleString('fr-BE'))} · ${echappe(NOMS_DEMANDES[x.type] || x.type)}</small>${echappe(detail)}
+        <button type="button" class="adm-b" data-efface-demande="${i}" style="margin-top:6px;min-height:30px">Effacer</button></div>`;
+    };
+    ouvrePanneau('Demandes reçues', `<p class="note">Newsletter, tables, contact et commandes envoyés par les visiteurs. Démo : seules les demandes faites sur CET appareil apparaissent ; sur le vrai site, elles arrivent ici et par e-mail.</p>
+      <div id="adm-dem">${l.length ? l.map(ligne).join('') : '<p class="note">Aucune demande pour l\'instant.</p>'}</div>`, [['Fermer', async () => fermePanneau(), 'plein']]);
+    champ('#adm-dem').onclick = async e => {
+      const b = e.target.closest('[data-efface-demande]'); if (!b) return;
+      l.splice(+b.dataset.effaceDemande, 1); await ecrit('formulaires', l); editeDemandes();
+    };
+  }
 
   /* ---------- application des réglages enregistrés ---------- */
   function appliqueTextes() {
@@ -271,7 +480,8 @@
   async function appliqueTout() {
     const r = await lit('reglages');
     if (r) reglages = Object.assign(reglages, r);
-    marque(); appliqueTextes(); appliqueLibres(); appliqueCouleurs(); appliqueDjs(); appliquePrix(); appliqueSoiree(); appliqueSections(); appliqueStyles(); appliqueLiens();
+    marque(); appliqueTextes(); appliqueLibres(); appliqueCouleurs(); appliqueDjs(); appliquePrix(); appliqueSoiree();
+    await appliqueBlocs(); marque(); appliqueSections(); appliqueStyles(); appliqueLiens();
     await Promise.all([appliqueLogo(), appliqueImages(), appliqueCristal(), appliqueVideo(), appliqueMusique()]);
   }
 
@@ -302,12 +512,14 @@
         <span style="flex:1;${sec.hidden ? 'opacity:.4;text-decoration:line-through' : ''}">${echappe(nomSection(sec))}</span>
         <button class="adm-b" data-monte="${i}" ${i === 0 ? 'disabled' : ''} aria-label="Monter">↑</button>
         <button class="adm-b" data-descend="${i}" ${i === t.length - 1 ? 'disabled' : ''} aria-label="Descendre">↓</button>
-        <button class="adm-b" data-masque="${i}">${sec.hidden ? 'Afficher' : 'Masquer'}</button></div>`).join('');
+        <button class="adm-b" data-masque="${i}">${sec.hidden ? 'Afficher' : 'Masquer'}</button>${sec.classList.contains('bloc') ? `<button class="adm-b" data-modifie="${echappe(sec.dataset.bloc)}">Modifier</button>` : ''}</div>`).join('');
     ouvrePanneau('Sections de l\'accueil', `<p class="note">La vidéo d'accueil reste en haut. Montez, descendez ou masquez les autres blocs.</p><div id="adm-sec">${liste()}</div>`, [
       ['Remettre l\'ordre', async () => { reglages.ordre = null; reglages.masques = []; await sauve(); location.reload(); }],
+      ['＋ Ajouter un bloc', async () => editeAjout()],
       ['Terminé', async () => fermePanneau(), 'plein']]);
     champ('#adm-sec').onclick = async e => {
       const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.modifie) { const sec = document.querySelector(`.bloc[data-bloc="${CSS.escape(b.dataset.modifie)}"]`); courant = sec; if (sec) sec.scrollIntoView({ block: 'start' }); editeBloc(b.dataset.modifie); return; }
       const t = sections(), home = document.getElementById('page-home');
       if (b.dataset.monte) { const i = +b.dataset.monte; home.insertBefore(t[i], t[i - 1]); }
       if (b.dataset.descend) { const i = +b.dataset.descend; home.insertBefore(t[i + 1], t[i]); }
@@ -409,7 +621,7 @@
   /* ---------- clic en mode édition : on modifie au lieu de naviguer ---------- */
   document.addEventListener('click', e => {
     if (!document.body.classList.contains('adm-edition')) return;
-    if (e.target.closest('.adm-barre,.adm-panneau,.adm-modale,.adm-dl,.langues,.btn-menu,.menu-plein .fermer')) return;
+    if (e.target.closest('.adm-barre,.adm-panneau,.adm-modale,.adm-dl,.langues,.btn-menu,.menu-plein .fermer,.bl-panier,.bl-panier-btn,.cm-compte,.cm-tiroir,.cm-modale')) return;
     e.preventDefault(); e.stopPropagation();
     const el = e.target.closest('[data-edit]') || (e.target !== document.body && e.target !== document.documentElement ? e.target : null);
     if (el) ouvreElement(el, false);
@@ -425,6 +637,8 @@
     if (act === 'musique') editeMusique();
     if (act === 'sections') editeSections();
     if (act === 'sauvegarde') editeSauvegarde();
+    if (act === 'ajout') editeAjout();
+    if (act === 'demandes') editeDemandes();
     if (act === 'quitter') { fermePanneau(); document.body.classList.remove('adm-edition'); }
     if (act === 'reinit' && confirm('Annuler toutes les modifications de la démo sur cet appareil ?')) {
       const compte = localStorage.getItem(CLE_ADMIN); await toutEfface(); if (compte) localStorage.setItem(CLE_ADMIN, compte); location.reload();
@@ -470,7 +684,7 @@
     }
   }
   // la traduction réécrit les liens Xceed : on remet ensuite ceux choisis par l'admin
-  if (typeof traduit === 'function') { const t0 = traduit; traduit = function () { const r = t0.apply(this, arguments); appliqueLiens(); return r; }; }
+  if (typeof traduit === 'function') { const t0 = traduit; traduit = function () { const r = t0.apply(this, arguments); appliqueLiens(); if (GB) { rendBlocs(); GB.majPanier(); } return r; }; }
   const enHex = c => { const m = String(c).match(/\d+(\.\d+)?/g); return m && m.length >= 3 ? '#' + m.slice(0, 3).map(n => (+n | 0).toString(16).padStart(2, '0')).join('') : '#ffffff'; };
   function sectionStyle(el) {
     const st = reglages.styles[selecteur(el)] || {}, cs = getComputedStyle(el), lien = el.closest('a');
@@ -512,7 +726,7 @@
     selection = el; el.classList.add('adm-cible'); courant = el;
     const type = !bloc && el.dataset.edit ? el.dataset.edit.split(':')[0] : null;
     const f = type && ({ t: () => editeTexte(el.dataset.t), img: () => editeImage(el), logo: editeLogo, video: editeVideo,
-       djs: editeDjs, cristal: editeTheme, prix: () => editePrix(el), libre: () => editeLibre(el) }[type]);
+       djs: editeDjs, cristal: editeTheme, prix: () => editePrix(el), libre: () => editeLibre(el), bloc: () => editeBloc(el.dataset.bloc) }[type]);
     if (f) f();
     else ouvrePanneau(nomElement(el), '<p class="note">Réglez l\'apparence de ce bloc. « ↑ Bloc qui le contient » remonte d\'un niveau pour agir sur un ensemble plus grand.</p>', [['Terminé', async () => fermePanneau(), 'plein']]);
   }
@@ -547,7 +761,7 @@
     let d;
     try { d = JSON.parse(await fichier.text()); } catch (e) { throw new Error('ce fichier n\'est pas une sauvegarde Gasolina'); }
     if (!d || d.format !== FORMAT || d.version !== 1 || !Array.isArray(d.entrees)) throw new Error('ce fichier n\'est pas une sauvegarde Gasolina');
-    const propres = d.entrees.filter(e => Array.isArray(e) && (e[0] === 'reglages' || /^media:[\w:#.-]+$/.test(e[0])));
+    const propres = d.entrees.filter(e => Array.isArray(e) && (e[0] === 'reglages' || ['formulaires', 'communaute', 'campagnes', 'guestlist', 'equipe'].includes(e[0]) || /^media:[\w:#.-]+$/.test(e[0])));
     const regl = propres.find(e => e[0] === 'reglages');
     if (regl && (typeof regl[1] !== 'object' || regl[1] === null)) throw new Error('réglages illisibles');
     const prets = propres.map(([k, v]) => (v && v.__fichier) ? [k, { __fichier: true, type: String(v.type || ''), octets: de64(v.b64) }] : [k, v]);
@@ -591,7 +805,7 @@
         if (modale.querySelector('#adm-code').value !== CODE_DEMO) { err.textContent = 'Code secret incorrect.'; return; }
         localStorage.setItem(CLE_ADMIN, JSON.stringify({ email: mail, cree: new Date().toISOString() }));
       } else if (mail !== compte.email) { err.textContent = 'Cet e-mail n\'est pas administrateur.'; return; }
-      ferme(); entreEdition();
+      sessionStorage.setItem('gasolina-admin-ok', premiere ? mail : compte.email); ferme(); entreEdition();
     };
     setTimeout(() => modale.querySelector('#adm-mail').focus(), 50);
   }
@@ -604,6 +818,7 @@
   const lien = document.getElementById('lien-admin');
   if (lien) lien.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); ouvreConnexion(); }, true);
 
+  window.GasolinaDemo = { lit, ecrit, echappe, ouvrePanneau: (...a) => { courant = null; ouvrePanneau(...a); }, fermePanneau, panneau, estAdmin: () => document.body.classList.contains('adm-edition'), rendBlocs: () => rendBlocs(), blocs: () => reglages.blocs };
   document.body.appendChild(Object.assign(document.createElement('div'), { className: 'adm-enregistre', textContent: '✓ Enregistré', role: 'status' }));
 
   /* ---------- démarrage ---------- */

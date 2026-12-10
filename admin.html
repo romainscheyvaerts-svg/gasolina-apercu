@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Gasolina · Tableau de bord</title>
+<style>
+@font-face{font-family:"Unbounded";font-weight:900;font-style:normal;font-display:swap;src:url(medias-web/polices/unbounded-900.woff) format("woff")}
+@font-face{font-family:"Rye";font-weight:400;font-style:normal;font-display:swap;src:url(medias-web/polices/rye-400.woff) format("woff")}
+@font-face{font-family:"Space Grotesk";font-weight:400;font-style:normal;font-display:swap;src:url(medias-web/polices/space-grotesk-400.woff) format("woff")}
+@font-face{font-family:"Space Grotesk";font-weight:700;font-style:normal;font-display:swap;src:url(medias-web/polices/space-grotesk-700.woff) format("woff")}
+:root{--noir:#070404;--fond:#0e0606;--carte:#160909;--creme:#ffeadb;--gris:#b09d97;--rouge:#ff2a1f;--or:#ffb43c;--vert:#3ecf7a;
+  --titre:"Unbounded","Arial Black",sans-serif;--texte:"Space Grotesk",system-ui,sans-serif;--ligne:rgba(255,234,219,.12)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--noir);color:var(--creme);font:400 15px/1.5 var(--texte);min-height:100vh}
+a{color:var(--or)}
+button,input,select,textarea{font:inherit;color:inherit}
+.appli{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+main,.cote{min-width:0}
+.cote{position:sticky;top:0;height:100vh;overflow:auto;background:#0a0404;border-right:1px solid var(--ligne);padding:22px 14px;display:flex;flex-direction:column;gap:4px}
+.logo{font:400 28px "Rye",serif;color:var(--creme);text-shadow:0 0 18px rgba(255,42,31,.6);padding:0 10px 4px}
+.sous-logo{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gris);padding:0 10px 18px}
+.cote a.nav{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;color:var(--creme);text-decoration:none;font-weight:700;font-size:14px}
+.cote a.nav:hover{background:rgba(255,234,219,.06)}
+.cote a.nav.actif{background:rgba(255,42,31,.16);color:#fff}
+.cote a.nav span.n{min-width:22px;height:22px;border-radius:11px;background:var(--rouge);color:#fff;font-size:12px;display:grid;place-items:center;padding:0 6px}
+.cote .bas{margin-top:auto;display:flex;flex-direction:column;gap:6px;padding-top:18px}
+.cote .bas a{font-size:13px;color:var(--gris);text-decoration:none;padding:6px 12px}
+.cote .bas a:hover{color:var(--creme)}
+main{padding:clamp(18px,3vw,40px);max-width:1200px;width:100%}
+h1{font:900 clamp(26px,3.4vw,40px)/1.05 var(--titre);text-transform:uppercase;margin-bottom:6px}
+h2{font:900 18px var(--titre);text-transform:uppercase;margin:28px 0 12px}
+.intro{color:var(--gris);margin-bottom:22px;max-width:760px}
+.demo{display:inline-block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--or);border:1px solid var(--or);border-radius:999px;padding:3px 10px;margin-bottom:14px}
+.chiffres{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.chiffre{background:var(--carte);border:1px solid var(--ligne);border-radius:18px;padding:16px 18px}
+.chiffre b{display:block;font:900 32px var(--titre)}
+.chiffre small{color:var(--gris);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.carte{background:var(--carte);border:1px solid var(--ligne);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.grille2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;min-width:0}
+.actions>select,.actions>input{flex:1 1 220px;min-width:0;max-width:420px!important}
+select{min-width:0;max-width:100%;width:100%;overflow:hidden;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,234,219,.28);background:rgba(255,234,219,.05);color:var(--creme);font-weight:700;font-size:14px;cursor:pointer;text-decoration:none}
+.btn:hover{background:rgba(255,234,219,.12)}
+.btn.plein{background:linear-gradient(90deg,var(--or),var(--rouge));border:0;color:#1a0503}
+.btn.petit{min-height:32px;padding:0 12px;font-size:12px}
+.btn.danger{border-color:#ff8a80;color:#ffb3ab}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+label{display:flex;flex-direction:column;gap:6px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--gris)}
+select{-webkit-appearance:none;appearance:none;background:#1d0b0b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ffb43c' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center!important;padding-right:38px!important;text-overflow:ellipsis}
+select option{background:#1d0b0b;color:#ffeadb}
+input[type=text],input[type=email],input[type=url],input[type=search],input[type=number],select,textarea{background:#1d0b0b;border:1px solid rgba(255,234,219,.2);border-radius:12px;padding:11px 13px;min-height:44px;font-size:15px;text-transform:none;letter-spacing:0;color:var(--creme);width:100%}
+textarea{min-height:110px;resize:vertical}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gris);font-weight:400;padding:8px 10px;border-bottom:1px solid var(--ligne)}
+td{padding:10px;border-bottom:1px solid var(--ligne);vertical-align:top}
+.tableau{overflow:auto;border:1px solid var(--ligne);border-radius:16px;background:var(--carte)}
+.badge{display:inline-block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;border-radius:999px;padding:3px 9px;border:1px solid var(--ligne);color:var(--gris);white-space:nowrap}
+.badge.vert{color:var(--vert);border-color:var(--vert)}.badge.or{color:var(--or);border-color:var(--or)}.badge.rouge{color:#ff8a80;border-color:#ff8a80}
+.note{font-size:13px;color:var(--gris)}
+.alerte{border:1px solid var(--or);background:rgba(255,180,60,.08);border-radius:14px;padding:12px 14px;font-size:14px}
+.mail{background:#fff;color:#1a1a1a;border-radius:16px;overflow:hidden;max-width:560px}
+.mail .haut{background:#070404;color:#ffeadb;padding:26px;text-align:center}
+.mail .haut .l{font:400 30px "Rye",serif;text-shadow:0 0 14px rgba(255,42,31,.7)}
+.mail .corps{padding:24px;display:flex;flex-direction:column;gap:14px}
+.mail h3{font:900 22px var(--titre);text-transform:uppercase;color:#070404}
+.mail .bouton{align-self:flex-start;background:#ff2a1f;color:#fff;border-radius:999px;padding:12px 22px;font-weight:700;text-decoration:none}
+.mail .pied{padding:16px 24px;font-size:12px;color:#777;border-top:1px solid #eee}
+.barres{display:flex;flex-direction:column;gap:6px}
+.barre{position:relative;border:1px solid var(--ligne);border-radius:10px;padding:8px 12px;overflow:hidden;display:flex;justify-content:space-between}
+.barre i{position:absolute;inset:0 auto 0 0;background:rgba(255,42,31,.25);z-index:0}.barre span,.barre b{position:relative;z-index:1}
+.vide{color:var(--gris);padding:18px;text-align:center}
+.porte{display:flex;flex-direction:row;gap:10px;align-items:center}
+.porte input[type=checkbox]{width:22px;height:22px}
+.acces{max-width:420px;margin:12vh auto;padding:28px;background:var(--carte);border:1px solid var(--ligne);border-radius:20px;display:flex;flex-direction:column;gap:14px}
+.menu-tel{display:none}
+@media (max-width:900px){
+  .appli{grid-template-columns:minmax(0,1fr)}
+  .cote{position:sticky;top:0;z-index:20;height:auto;flex-direction:row;overflow-x:auto;padding:10px;gap:6px;border-right:0;border-bottom:1px solid var(--ligne);-webkit-overflow-scrolling:touch}
+  .cote .logo{font-size:20px;padding:6px 8px 0}.cote .sous-logo,.cote .bas{display:none}
+  .cote a.nav{white-space:nowrap;padding:8px 12px;font-size:13px}
+  .grille2,.deux{grid-template-columns:1fr}
+  table.repli thead{display:none}table.repli tr{display:block;border-bottom:1px solid var(--ligne);padding:8px 0}table.repli td{display:block;border:0;padding:4px 12px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="admin-page.js"></script>
+</body>
+</html>
