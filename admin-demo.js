@@ -265,14 +265,14 @@
       <p class="note">${nb > 1 ? `Ce texte apparaît à ${nb} endroits : tous seront modifiés.` : 'Les deux langues sont enregistrées ensemble.'}</p>`, [
       ['Enregistrer', async () => {
         reglages.textes[cle] = { en: champ('#adm-en').value, es: champ('#adm-es').value };
-        await sauve(); appliqueTextes(); fermePanneau();
+        appliqueTextes(); fermePanneau(); await sauve();
       }, 'plein']]);
   }
   function editeLibre(el) {
     const ch = el.dataset.edit.slice(6);
     ouvrePanneau('Texte', `<label>Texte<textarea id="adm-l">${echappe(el.textContent)}</textarea></label>
       <p class="note">Ce texte n'a pas de traduction séparée : il s'affiche tel quel en anglais et en espagnol.</p>`, [
-      ['Enregistrer', async () => { reglages.libres[ch] = champ('#adm-l').value; await sauve(); appliqueLibres(); fermePanneau(); }, 'plein']]);
+      ['Enregistrer', async () => { reglages.libres[ch] = champ('#adm-l').value; appliqueLibres(); fermePanneau(); await sauve(); }, 'plein']]);
   }
   function editeSections() {
     const liste = () => sections().map((sec, i, t) => `<div style="display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid rgba(255,234,219,.08)">
@@ -365,7 +365,7 @@
         const x = champ('#adm-x').value.trim();
         if (x && !/^https:\/\/(www\.)?xceed\.me\//.test(x)) { alert('Le lien doit commencer par https://xceed.me/'); return; }
         reglages.xceed = x || null; reglages.date = champ('#adm-d').value || null;
-        await sauve(); appliqueSoiree(); fermePanneau();
+        appliqueSoiree(); fermePanneau(); await sauve();
       }, 'plein']]);
   }
   function editeDjs() {
@@ -374,13 +374,13 @@
       <label>Un DJ par ligne<textarea id="adm-dj" style="min-height:180px">${echappe(actuels.join('\n'))}</textarea></label>`, [
       ['Enregistrer', async () => {
         reglages.djs = champ('#adm-dj').value.split('\n').map(s => s.trim()).filter(Boolean);
-        await sauve(); appliqueDjs(); fermePanneau();
+        appliqueDjs(); fermePanneau(); await sauve();
       }, 'plein']]);
   }
   function editePrix(el) {
     const i = +el.dataset.edit.split(':')[1];
     ouvrePanneau('Prix', `<label>Prix en euros<input type="number" id="adm-p" min="0" step="0.5" value="${echappe(el.dataset.prix)}"></label>`, [
-      ['Enregistrer', async () => { reglages.prix[i] = champ('#adm-p').value; await sauve(); appliquePrix(); fermePanneau(); }, 'plein']]);
+      ['Enregistrer', async () => { reglages.prix[i] = champ('#adm-p').value; appliquePrix(); fermePanneau(); await sauve(); }, 'plein']]);
   }
 
   /* ---------- clic en mode édition : on modifie au lieu de naviguer ---------- */
