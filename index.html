@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070404">
+<meta name="robots" content="noindex, nofollow">
+<title>Gasolina — Latin &amp; Reggaeton Parties in Brussels</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --noir:#070404; --creme:#ffeadb; --gris:#b09d97;
+  --rouge:#ff2a1f; --rouge-fonce:#9d0c0a; --or:#ffb23f;
+  --chaleur:linear-gradient(100deg,var(--rouge) 0%,#ff6a2b 30%,var(--or) 50%,#ff6a2b 70%,var(--rouge) 100%);
+  --titre:"Anton","Impact","Arial Narrow",sans-serif;
+  --texte:"Space Grotesk",system-ui,sans-serif;
+  --duree:.6s; --bas:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-reduced-motion:reduce){:root{--duree:.35s}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--noir);color:var(--creme);font-family:var(--texte);overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+img,video{display:block}
+[data-t]{transition:opacity .25s}
+body.change-langue [data-t]{opacity:0}
+
+/* grain + balayage */
+body::before{content:"";position:fixed;inset:-50%;z-index:90;pointer-events:none;opacity:.08;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation:grain 1s steps(6) infinite}
+body::after{content:"";position:fixed;inset:0;z-index:91;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,234,219,.02) 0 1px,transparent 1px 3px)}
+@keyframes grain{0%,100%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-5%)}60%{transform:translate(-6%,2%)}80%{transform:translate(5%,4%)}}
+
+.badge-maquette{position:fixed;left:12px;bottom:calc(12px + var(--bas));z-index:95;font-size:11px;letter-spacing:.08em;text-transform:uppercase;background:rgba(0,0,0,.75);border:1px solid rgba(255,234,219,.2);padding:6px 10px;border-radius:999px;color:var(--gris);pointer-events:none}
+
+.neon{color:var(--creme);text-shadow:0 0 4px #fff3,0 0 12px var(--rouge),0 0 28px var(--rouge),0 0 60px rgba(255,42,31,.6)}
+.neon.clignote{animation:clignote 6s infinite}
+@keyframes clignote{0%,18%,22%,25%,53%,57%,100%{opacity:1}20%,24%,55%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.neon.clignote{animation-duration:14s}}
+
+/* ---------- EN-TÊTE ---------- */
+header{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px clamp(16px,3vw,40px);padding-top:max(16px,env(safe-area-inset-top));transition:background .4s,backdrop-filter .4s}
+header.plein{background:rgba(7,4,4,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.logo{font-family:var(--titre);font-size:28px;letter-spacing:.06em;line-height:1}
+nav.liens{display:flex;gap:clamp(14px,2.2vw,34px)}
+nav.liens a{position:relative;font-size:13px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;padding:8px 0;color:#f0dfd6;transition:color .3s,text-shadow .3s}
+nav.liens a::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:2px;background:var(--rouge);box-shadow:0 0 10px var(--rouge);transform:scaleX(0);transform-origin:right;transition:transform .35s}
+nav.liens a:hover,nav.liens a.actif{color:#fff;text-shadow:0 0 12px var(--rouge)}
+nav.liens a:hover::after,nav.liens a.actif::after{transform:scaleX(1);transform-origin:left}
+.droite{display:flex;align-items:center;gap:12px}
+.langues{display:flex;border:1px solid rgba(255,234,219,.3);border-radius:999px;overflow:hidden}
+.langues button{min-width:44px;height:40px;font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--gris);transition:background .3s,color .3s}
+.langues button.actif{background:var(--creme);color:#140605}
+.btn-tickets{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-family:var(--titre);font-size:16px;letter-spacing:.1em;text-transform:uppercase;padding:10px 22px;border-radius:999px;color:#1a0503;
+  background:var(--chaleur);background-size:250% 100%;animation:chaleur 4s linear infinite;box-shadow:0 0 26px rgba(255,42,31,.55);transition:transform .25s,box-shadow .25s}
+.btn-tickets:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 0 46px rgba(255,42,31,.85)}
+.btn-tickets:active{transform:scale(.97)}
+@keyframes chaleur{to{background-position:250% 0}}
+.btn-menu{display:none;min-height:44px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;border:1px solid rgba(255,234,219,.35);padding:0 16px;border-radius:999px}
+@media (max-width:960px){
+  nav.liens,header .btn-tickets{display:none}
+  .btn-menu{display:block}
+  .logo{font-size:24px}
+  header{padding-inline:16px}
+}
+
+.menu-plein{position:fixed;inset:0;z-index:60;background:#0b0505;display:flex;flex-direction:column;justify-content:center;padding:90px 28px calc(28px + var(--bas));gap:2px;clip-path:circle(0% at calc(100% - 44px) 40px);transition:clip-path .7s cubic-bezier(.7,0,.2,1);visibility:hidden}
+.menu-plein.ouvert{clip-path:circle(150% at calc(100% - 44px) 40px);visibility:visible}
+.menu-plein a.lien{font-family:var(--titre);font-size:clamp(40px,12vw,90px);line-height:1.08;text-transform:uppercase;padding:2px 0}
+.menu-plein a.lien:hover,.menu-plein a.lien:active{color:#fff;text-shadow:0 0 18px var(--rouge),0 0 40px var(--rouge)}
+.menu-plein .fermer{position:absolute;top:max(16px,env(safe-area-inset-top));right:16px;display:block}
+.menu-plein .bas-menu{margin-top:28px;display:flex;flex-direction:column;gap:14px}
+.menu-plein .bas-menu .btn-tickets{font-size:20px;min-height:56px}
+
+/* ---------- TRANSITION ENTRE PAGES : rideau néon ---------- */
+.voile{position:fixed;inset:0;z-index:80;pointer-events:none}
+.voile i{position:absolute;inset:0;transform:translateY(101%)}
+.voile i:nth-child(1){background:var(--rouge);box-shadow:0 -10px 60px var(--rouge)}
+.voile i:nth-child(2){background:var(--rouge-fonce)}
+.voile i:nth-child(3){background:#080303;display:flex;align-items:center;justify-content:center}
+.voile .mot{font-family:var(--titre);font-size:clamp(52px,13vw,200px);letter-spacing:.04em;opacity:0;transition:opacity .2s .25s;text-transform:uppercase}
+.voile.entre .mot{opacity:1;animation:allume .5s steps(1) .2s}
+@keyframes allume{0%{opacity:.2}30%{opacity:1}45%{opacity:.3}60%,100%{opacity:1}}
+
+/* ---------- PAGES ---------- */
+.page{display:none}.page.visible{display:block}
+section{padding:clamp(72px,10vw,140px) clamp(16px,4vw,56px)}
+.sur-titre{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--gris);margin-bottom:16px}
+h2{font-family:var(--titre);font-size:clamp(46px,8vw,130px);line-height:.95;text-transform:uppercase}
+.revele{opacity:0;transform:translateY(40px);transition:opacity .9s,transform .9s cubic-bezier(.2,.7,.1,1)}
+.revele.vu{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.revele{transform:translateY(12px);transition-duration:.5s}}
+
+/* HERO plein écran, façon affiche vivante */
+.hero{position:relative;height:100svh;min-height:560px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:90px 20px 110px}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.hero .voile-hero{position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse at 50% 50%,rgba(7,4,4,.25),rgba(7,4,4,.55) 75%),linear-gradient(180deg,rgba(7,4,4,.45),transparent 25%,transparent 65%,rgba(7,4,4,.85))}
+.hero>*:not(video):not(.voile-hero){position:relative;z-index:2}
+.etiquette{display:inline-flex;gap:10px;align-items:center;font-size:12px;letter-spacing:.26em;text-transform:uppercase;margin-bottom:18px;background:rgba(7,4,4,.4);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:8px 14px;border-radius:999px}
+.etiquette .point{width:8px;height:8px;border-radius:50%;background:var(--rouge);box-shadow:0 0 14px var(--rouge);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.titre-geant{font-family:var(--titre);font-size:clamp(56px,min(11vw,15svh),190px);line-height:.98;text-transform:uppercase;text-shadow:0 6px 40px rgba(0,0,0,.45)}
+.titre-geant .ligne{display:block;overflow:hidden;padding-top:.04em;margin-top:-.06em}
+.titre-geant .ligne:first-child{margin-top:0}
+.titre-geant .ligne span{display:inline-block;animation:sort 1.1s cubic-bezier(.2,.8,.1,1) both}
+.titre-geant .ligne:nth-child(2) span{animation-delay:.1s}.titre-geant .ligne:nth-child(3) span{animation-delay:.2s}
+@keyframes sort{from{transform:translateY(105%)}to{transform:none}}
+.titre-geant .chaud{background:var(--chaleur);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:sort 1.1s cubic-bezier(.2,.8,.1,1) .2s both,chaleur 5s linear infinite}
+.pastilles{position:absolute!important;left:0;right:0;top:50%;display:flex;justify-content:space-between;padding:0 clamp(20px,16vw,300px);pointer-events:none;transform:translateY(-50%)}
+.pastille{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;min-height:44px;font-size:14px;font-weight:700;letter-spacing:.04em;padding:0 22px;border-radius:999px;background:var(--creme);color:#140605;box-shadow:0 8px 30px rgba(0,0,0,.35);transition:transform .25s,background .25s,box-shadow .25s}
+.pastille:hover{transform:scale(1.06);background:#fff;box-shadow:0 0 30px rgba(255,42,31,.6)}
+.pastille.chaude{background:var(--chaleur);background-size:250% 100%;animation:chaleur 4s linear infinite}
+.hero .details{margin-top:20px;font-size:15px;line-height:1.6;color:#f3e3da;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.hero .enseigne{position:absolute!important;bottom:calc(26px + var(--bas));left:50%;transform:translateX(-50%);font-family:var(--titre);font-size:clamp(26px,3vw,40px);letter-spacing:.08em}
+.hero .boutons-tel{display:none}
+.indice-defile{position:absolute!important;bottom:calc(32px + var(--bas));right:clamp(16px,4vw,56px);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--gris);writing-mode:vertical-rl}
+@media (max-width:960px){
+  .hero{justify-content:flex-end;padding:100px 18px calc(206px + var(--bas))}
+  .pastilles,.indice-defile{display:none!important}
+  .hero .boutons-tel{display:flex;flex-direction:column;gap:10px;position:absolute!important;left:18px;right:18px;bottom:calc(74px + var(--bas))}
+  .hero .boutons-tel .btn-tickets{min-height:56px;font-size:20px;width:100%}
+  .hero .boutons-tel .secondaire{min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,234,219,.45);border-radius:999px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;background:rgba(7,4,4,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .hero .enseigne{bottom:calc(24px + var(--bas));font-size:24px}
+  .hero .details{font-size:14px}
+  .etiquette{font-size:10px;letter-spacing:.2em}
+}
+
+/* infos de la prochaine soirée */
+.prochaine{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(28px,5vw,80px);align-items:start}
+@media (max-width:960px){.prochaine{grid-template-columns:1fr}}
+.prochaine .texte p{font-size:clamp(17px,1.6vw,21px);line-height:1.6;color:#f0dfd6;max-width:52ch}
+.prochaine .texte p+p{margin-top:14px}
+.fiche{display:grid;grid-template-columns:auto 1fr;gap:10px 22px;margin-top:28px;font-size:15px}
+.fiche dt{color:var(--gris);text-transform:uppercase;letter-spacing:.16em;font-size:12px;padding-top:3px}
+.rebours{display:flex;gap:clamp(10px,2vw,22px);margin:6px 0 26px}
+.rebours div{text-align:center;min-width:56px}
+.rebours strong{display:block;font-family:var(--titre);font-size:clamp(40px,5vw,64px);line-height:1;font-variant-numeric:tabular-nums}
+.rebours small{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gris)}
+.vagues{list-style:none;display:flex;flex-direction:column;gap:10px}
+.vague{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px;border-radius:14px;border:1px solid rgba(255,234,219,.14);background:rgba(255,234,219,.03)}
+.vague .nom{font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:14px}
+.vague .etat{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gris);margin-top:4px}
+.vague .prix{font-family:var(--titre);font-size:26px}
+.vague.epuise{opacity:.45}.vague.epuise .prix{text-decoration:line-through}
+.vague.ouverte{border-color:var(--rouge);background:rgba(255,42,31,.1);box-shadow:0 0 30px rgba(255,42,31,.25)}
+.vague.ouverte .etat{color:var(--or)}
+.prochaine .note{font-size:13px;color:var(--gris);margin-top:14px;line-height:1.5}
+.prochaine .btn-tickets{margin-top:20px;width:100%;min-height:58px;font-size:21px}
+
+/* défilé des DJs */
+.defile{border-block:1px solid rgba(255,234,219,.12);overflow:hidden;padding:20px 0;background:#0a0505}
+.defile .piste{display:flex;width:max-content;animation:defile 30s linear infinite}
+.defile:hover .piste{animation-play-state:paused}
+.defile span{font-family:var(--titre);font-size:clamp(38px,6vw,86px);text-transform:uppercase;padding:0 24px;white-space:nowrap;color:transparent;-webkit-text-stroke:1.2px rgba(255,234,219,.65);transition:color .3s,text-shadow .3s}
+.defile span:hover{color:var(--creme);-webkit-text-stroke:0;text-shadow:0 0 14px var(--rouge),0 0 34px var(--rouge)}
+.defile em{font-style:normal;color:var(--rouge);text-shadow:0 0 12px var(--rouge);font-size:clamp(24px,3vw,44px);align-self:center}
+@keyframes defile{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.defile .piste{animation-duration:80s}}
+
+/* mur de photos en parallaxe */
+.mur{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:46px;height:min(120vh,1300px);overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(180deg,transparent,#000 10%,#000 90%,transparent)}
+.mur .col{display:flex;flex-direction:column;gap:16px;will-change:transform}
+.mur figure{border-radius:16px;overflow:hidden}
+.mur img{width:100%;height:auto;transition:transform .8s cubic-bezier(.2,.7,.1,1),filter .6s;filter:saturate(.92) brightness(.88)}
+.mur figure:hover img{transform:scale(1.06);filter:saturate(1.2) brightness(1.05)}
+@media (max-width:960px){.mur{grid-template-columns:repeat(2,1fr);gap:10px;height:105svh}.mur .col{gap:10px}.mur .col:nth-child(n+3){display:none}.mur figure{border-radius:12px}}
+
+/* bande où les lettres laissent voir la vidéo */
+.bande{position:relative;overflow:hidden;background:#000;isolation:isolate}
+.bande video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;filter:brightness(1.5) contrast(1.1) saturate(1.2)}
+.bande .masque{position:relative;z-index:1;background:#000;color:#fff;mix-blend-mode:multiply;font-family:var(--titre);text-transform:uppercase;font-size:clamp(54px,12.2vw,230px);line-height:.95;padding:clamp(40px,6vw,90px) clamp(16px,4vw,56px);white-space:nowrap}
+.bande .masque span{display:block}
+.bande .masque span:nth-child(2){text-align:right}
+@media (max-width:960px){.bande .masque{white-space:normal;font-size:21vw;line-height:.9;padding-block:46px}.bande .masque span:nth-child(2){text-align:left}}
+
+/* deux formats */
+.formats{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:46px}
+@media (max-width:960px){.formats{grid-template-columns:1fr;gap:14px}}
+.carte{position:relative;min-height:620px;border-radius:24px;overflow:hidden;padding:30px;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate;transition:transform .5s cubic-bezier(.2,.7,.1,1)}
+@media (max-width:960px){.carte{min-height:72svh;padding:22px;border-radius:18px}}
+.carte img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform 1.2s cubic-bezier(.2,.7,.1,1);animation:respire 14s ease-in-out infinite alternate}
+@keyframes respire{to{transform:scale(1.08)}}
+.carte::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(7,4,4,.05) 30%,rgba(7,4,4,.94))}
+.carte:hover img{transform:scale(1.12)}
+.carte .bord{position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1.5px var(--teinte),0 0 40px var(--teinte);opacity:0;transition:opacity .4s}
+.carte:hover .bord{opacity:1}
+.carte h3{font-family:var(--titre);font-size:clamp(46px,5.4vw,86px);line-height:.92;text-transform:uppercase}
+.carte p{color:#f0dfd6;margin-top:12px;max-width:44ch;line-height:1.55}
+.bouton-pose{align-self:flex-start;display:inline-flex;align-items:center;min-height:46px;margin-top:20px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;border:1px solid rgba(255,234,219,.55);padding:0 22px;border-radius:999px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);background:rgba(0,0,0,.25);transition:background .3s,color .3s}
+.bouton-pose:hover{background:var(--creme);color:#000}
+
+/* soirées passées */
+.passees{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:46px}
+@media (max-width:960px){.passees{grid-template-columns:1fr;gap:14px}}
+.passee{position:relative;display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:center;padding:14px;border-radius:18px;border:1px solid rgba(255,234,219,.12);background:rgba(255,234,219,.03);transition:border-color .3s,background .3s}
+.passee:hover{border-color:var(--rouge);background:rgba(255,42,31,.07)}
+.passee img{width:150px;height:190px;object-fit:cover;border-radius:12px}
+@media (max-width:960px){.passee{grid-template-columns:104px 1fr;gap:14px}.passee img{width:104px;height:132px}}
+.passee .date{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gris)}
+.passee h3{font-family:var(--titre);font-size:clamp(22px,2.2vw,32px);line-height:1.05;text-transform:uppercase;margin-top:8px}
+.passee .lieu{font-size:14px;color:#f0dfd6;margin-top:8px}
+.tous{display:inline-flex;margin-top:26px}
+
+/* appel final */
+.appel{text-align:center;padding-block:clamp(90px,12vw,170px);background:radial-gradient(ellipse at 50% 100%,rgba(255,42,31,.28),transparent 60%)}
+.appel h2{font-size:clamp(52px,10vw,170px)}
+.appel p{color:var(--gris);margin:18px auto 32px;max-width:40ch}
+.appel .btn-tickets{font-size:22px;padding:0 40px;min-height:64px}
+
+/* barre Tickets collée en bas (téléphone) */
+.barre-tickets{display:none}
+@media (max-width:960px){
+  .barre-tickets{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:45;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px calc(10px + var(--bas));background:rgba(7,4,4,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid rgba(255,234,219,.12);transform:translateY(110%);transition:transform .45s cubic-bezier(.2,.7,.1,1)}
+  .barre-tickets.visible{transform:none}
+  .barre-tickets .info{font-size:12px;line-height:1.35;color:var(--gris)}
+  .barre-tickets .info b{display:block;color:var(--creme);font-size:14px}
+  .barre-tickets .btn-tickets{min-height:50px;padding:0 22px}
+  .badge-maquette{bottom:auto;top:calc(74px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:9px;white-space:nowrap}
+}
+
+/* pages intérieures (aperçu de transition) */
+.interieur{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden}
+.interieur img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;filter:brightness(.45)}
+.interieur p.note{color:#f0dfd6;margin-top:18px;max-width:60ch}
+
+footer{padding:56px clamp(16px,4vw,56px) calc(110px + var(--bas));border-top:1px solid rgba(255,234,219,.1);display:flex;flex-wrap:wrap;gap:18px 28px;justify-content:space-between;color:var(--gris);font-size:14px}
+footer .slogan{font-family:var(--titre);font-size:clamp(32px,5vw,64px);text-transform:uppercase;width:100%}
+footer a{min-height:44px;display:inline-flex;align-items:center}
+footer a:hover{color:var(--creme)}
+</style>
+</head>
+<body>
+
+<div class="badge-maquette">Maquette · vraies photos Gasolina · EN / ES</div>
+
+<header id="entete">
+  <a href="#home" class="logo neon" data-lien>GASOLINA</a>
+  <nav class="liens">
+    <a href="#home" data-lien data-t="nav.home">Home</a>
+    <a href="#events" data-lien data-t="nav.events">Events</a>
+    <a href="#concepts" data-lien data-t="nav.concepts">Concepts</a>
+    <a href="#djs" data-lien data-t="nav.djs">DJs</a>
+    <a href="#gallery" data-lien data-t="nav.gallery">Gallery</a>
+    <a href="#info" data-lien data-t="nav.info">Info</a>
+    <a href="#contact" data-lien data-t="nav.contact">Contact</a>
+  </nav>
+  <div class="droite">
+    <div class="langues" role="group" aria-label="Language">
+      <button data-langue="en" aria-label="English">EN</button><button data-langue="es" aria-label="Español">ES</button>
+    </div>
+    <a class="btn-tickets" data-xceed target="_blank" rel="noopener" data-t="tickets">Tickets</a>
+    <button class="btn-menu" id="ouvrir-menu" data-t="menu" aria-expanded="false" aria-controls="menu">Menu</button>
+  </div>
+</header>
+
+<div class="menu-plein" id="menu" aria-hidden="true">
+  <button class="btn-menu fermer" id="fermer-menu" data-t="close">Close</button>
+  <a class="lien" href="#home" data-lien data-t="nav.home">Home</a>
+  <a class="lien" href="#events" data-lien data-t="nav.events">Events</a>
+  <a class="lien" href="#concepts" data-lien data-t="nav.concepts">Concepts</a>
+  <a class="lien" href="#djs" data-lien data-t="nav.djs">DJs</a>
+  <a class="lien" href="#gallery" data-lien data-t="nav.gallery">Gallery</a>
+  <a class="lien" href="#info" data-lien data-t="nav.info">Info</a>
+  <a class="lien" href="#contact" data-lien data-t="nav.contact">Contact</a>
+  <div class="bas-menu">
+    <a class="btn-tickets" data-xceed target="_blank" rel="noopener" data-t="cta.get">Get tickets</a>
+  </div>
+</div>
+
+<div class="voile" id="voile"><i></i><i></i><i><span class="mot neon" id="mot-voile">GASOLINA</span></i></div>
+
+<!-- ============ ACCUEIL ============ -->
+<main class="page" id="page-home">
+  <div class="hero" id="hero">
+    <video id="video-hero" autoplay muted loop playsinline preload="auto"></video>
+    <div class="voile-hero"></div>
+
+    <div class="etiquette"><span class="point"></span><span data-t="hero.kicker">Next night · Boiler Club · C12</span></div>
+    <h1 class="titre-geant">
+      <span class="ligne"><span data-t="hero.l1">Last of</span></span>
+      <span class="ligne"><span data-t="hero.l2">the year</span></span>
+      <span class="ligne"><span class="chaud" data-t="hero.date">12 Dec 26</span></span>
+    </h1>
+    <p class="details" data-t="hero.details">23:00 – 06:00 · One stage · Reggaeton &amp; perreo · 18+</p>
+
+    <div class="pastilles">
+      <a href="#next" class="pastille" data-t="hero.info">Event info</a>
+      <a class="pastille chaude" data-xceed target="_blank" rel="noopener" data-t="tickets">Tickets</a>
+    </div>
+    <div class="boutons-tel">
+      <a class="btn-tickets" data-xceed target="_blank" rel="noopener" data-t="hero.telTickets">Tickets · €18</a>
+      <a href="#next" class="secondaire" data-t="hero.info">Event info</a>
+    </div>
+    <span class="indice-defile" data-t="scroll">Scroll</span>
+    <span class="enseigne neon clignote">GASOLINA</span>
+  </div>
+
+  <section id="next">
+    <div class="prochaine">
+      <div class="texte">
+        <p class="sur-titre revele" data-t="next.kicker">Next night</p>
+        <h2 class="revele" data-t="next.title">Last of the year</h2>
+        <div class="revele" style="margin-top:26px">
+          <p data-t="next.p1">Gasolina takes over C12 for the last Latino Boiler Club of the year.</p>
+          <p data-t="next.p2">One stage. All of us. A room, a booth, and reggaeton the way we've always played it: loud, close and united.</p>
+          <p data-t="next.p3">The last one of the year. Make it count.</p>
+        </div>
+        <dl class="fiche revele">
+          <dt data-t="f.date">Date</dt><dd data-t="f.dateV">Saturday 12 December 2026</dd>
+          <dt data-t="f.hours">Hours</dt><dd>23:00 – 06:00</dd>
+          <dt data-t="f.venue">Venue</dt><dd data-t="f.venueV">C12 · Rue du Marché aux Herbes 116, 1000 Brussels</dd>
+          <dt data-t="f.age">Age</dt><dd>18+</dd>
+        </dl>
+      </div>
+      <div class="revele">
+        <p class="sur-titre" data-t="next.starts">Starts in</p>
+        <div class="rebours">
+          <div><strong id="j">00</strong><small data-t="c.d">days</small></div>
+          <div><strong id="h">00</strong><small data-t="c.h">hours</small></div>
+          <div><strong id="m">00</strong><small data-t="c.m">min</small></div>
+          <div><strong id="s">00</strong><small data-t="c.s">sec</small></div>
+        </div>
+        <ul class="vagues">
+          <li class="vague epuise"><div><div class="nom" data-t="w.early">Early birds</div><div class="etat" data-t="w.sold">Sold out</div></div><span class="prix" data-prix="10">€10</span></li>
+          <li class="vague epuise"><div><div class="nom" data-t="w.first">First wave</div><div class="etat" data-t="w.sold">Sold out</div></div><span class="prix" data-prix="12">€12</span></li>
+          <li class="vague epuise"><div><div class="nom" data-t="w.second">Second wave</div><div class="etat" data-t="w.sold">Sold out</div></div><span class="prix" data-prix="15">€15</span></li>
+          <li class="vague ouverte"><div><div class="nom" data-t="w.last">Last wave</div><div class="etat" data-t="w.lastT">Last tickets</div></div><span class="prix" data-prix="18">€18</span></li>
+        </ul>
+        <a class="btn-tickets" data-xceed target="_blank" rel="noopener" data-t="cta.xceed">Get tickets on Xceed</a>
+        <p class="note" data-t="next.note">Prices go up wave after wave. Non-refundable unless the organiser cancels the event.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="defile"><div class="piste" id="piste-dj"></div></div>
+
+  <section>
+    <p class="sur-titre revele" data-t="wall.kicker">The night in pictures</p>
+    <h2 class="revele" data-t="wall.title">This is how it goes</h2>
+    <div class="mur" id="mur">
+      <div class="col" data-vitesse="-0.10">
+        <figure><img src="medias-web/accueil/_A7V5557.webp" data-alt="a.5557" alt="" loading="lazy"></figure>
+        <figure><img src="medias-web/accueil/_A7V5383.webp" data-alt="a.5383" alt="" loading="lazy"></figure>
+        <figure><img src="medias-web/accueil/_A7V5464.webp" data-alt="a.5464" alt="" loading="lazy"></figure>
+        <figure><img src="medias-web/accueil/_A7V6005.webp" data-alt="a.6005" alt="" loading="lazy"></figure>
+      </div>
+      <div class="col" data-vitesse="0.08">
+        <figure><img src="medias-web/accueil/_A7V5335.webp" data-alt="a.5335" alt="" loading="lazy"></figure>
+        <figure><img src="medias-web/accueil/_A7V5930.webp" data-alt="a.5930" alt="" loading="lazy"></figure>
+        <figure><img src="medias-web/accueil/_A7V5589.webp" data-alt="a.5589" alt="" loading="lazy"></figure>
+      </div>
+      <div class="col" data-vitesse="-0.16">
+        <figure><img src="medias-web/accueil/_A7V6046.webp" data-alt="a.6046" alt="" loading="lazy"></figure>
+        <figure><img src="medias-web/accueil/_A7V5327.webp" data-alt="a.5327" alt="" loading="lazy"></figure>
+        <figure><img src="medias-web/accueil/_A7V5983.webp" data-alt="a.5983" alt="" loading="lazy"></figure>
+        <figure><img src="medias-web/accueil/_A7V5198.webp" data-alt="a.5198" alt="" loading="lazy"></figure>
+      </div>
+      <div class="col" data-vitesse="0.05">
+        <figure><img src="medias-web/accueil/_A7V5158.webp" data-alt="a.5158" alt="" loading="lazy"></figure>
+        <figure><img src="medias-web/accueil/_A7V6059.webp" data-alt="a.6059" alt="" loading="lazy"></figure>
+        <figure><img src="medias-web/accueil/_A7V5298.webp" data-alt="a.5298" alt="" loading="lazy"></figure>
+      </div>
+    </div>
+  </section>
+
+  <div class="bande" aria-label="No hay perreo sin Gasolina">
+    <video id="video-bande" autoplay muted loop playsinline></video>
+    <div class="masque" aria-hidden="true"><span>No hay perreo</span><span>sin Gasolina</span></div>
+  </div>
+
+  <section>
+    <p class="sur-titre revele" data-t="fmt.kicker">Two formats</p>
+    <h2 class="revele" data-t="fmt.title">Pick your night</h2>
+    <div class="formats">
+      <article class="carte revele" style="--teinte:var(--rouge)">
+        <img src="medias-web/accueil/_A7V6046.webp" data-alt="a.boiler" alt="" loading="lazy">
+        <span class="bord"></span>
+        <h3>Boiler<br>Club</h3>
+        <p data-t="fmt.boiler">Resident at C12, every other Saturday. One stage, reggaeton &amp; perreo.</p>
+        <a href="#concepts" class="bouton-pose" data-lien data-t="discover">Discover</a>
+      </article>
+      <article class="carte revele" style="--teinte:var(--or)">
+        <img src="medias-web/accueil/bourse_A7V5319.webp" data-alt="a.social" alt="" loading="lazy">
+        <span class="bord"></span>
+        <h3>Social<br>Club</h3>
+        <p data-t="fmt.social">One Saturday a month, in a historic or iconic venue, 300 to 500 people. Sometimes dance classes, exhibitions, performances.</p>
+        <a href="#concepts" class="bouton-pose" data-lien data-t="discover">Discover</a>
+      </article>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <p class="sur-titre revele" data-t="past.kicker">Past nights</p>
+    <h2 class="revele" data-t="past.title">Already lived</h2>
+    <div class="passees">
+      <a class="passee revele" href="https://xceed.me/en/brussels/event/gasolina-social-club-x-bourse-rooftop-final-edition-of-2026-reggaeton-party/252165" target="_blank" rel="noopener">
+        <img src="medias-web/accueil/bourse_A7V5277.webp" data-alt="a.bourse" alt="" loading="lazy">
+        <div><div class="date" data-t="past.d1">Sat 28 Nov 2026</div><h3 data-t="past.t1">Social Club x Bourse Rooftop · Final edition of 2026</h3><div class="lieu" data-t="past.l1">Bourse/Beurs Rooftop · Brussels</div></div>
+      </a>
+      <a class="passee revele" href="https://xceed.me/en/brussels/event/gasolina-latino-boiler-club-two-stages-reggaeton-salsa-bachata/248564" target="_blank" rel="noopener">
+        <img src="medias-web/accueil/_A7V5557.webp" data-alt="a.5557" alt="" loading="lazy">
+        <div><div class="date" data-t="past.d2">Sat 14 Nov 2026</div><h3 data-t="past.t2">Latino Boiler Club · Two stages (Reggaeton | Salsa/Bachata)</h3><div class="lieu" data-t="past.l2">C12 · Brussels</div></div>
+      </a>
+    </div>
+    <a class="bouton-pose tous" href="https://xceed.me/en/organizer/gasolina" target="_blank" rel="noopener" data-t="past.all">All events on Xceed</a>
+  </section>
+
+  <section class="appel">
+    <p class="sur-titre revele" data-t="end.kicker">Saturday 12 December · C12</p>
+    <h2 class="revele neon clignote" data-t="end.title">Ready to fill up?</h2>
+    <p class="revele" data-t="end.p">Last wave: €18. The event can sell out at any moment.</p>
+    <a class="btn-tickets revele" data-xceed target="_blank" rel="noopener" data-t="end.btn">Get my tickets</a>
+  </section>
+</main>
+
+<!-- ============ PAGES INTÉRIEURES (aperçu de la transition) ============ -->
+<main class="page" id="page-autre">
+  <section class="interieur">
+    <img id="fond-interieur" src="medias-web/accueil/_A7V5383.webp" alt="">
+    <p class="sur-titre" id="nom-autre">Page</p>
+    <h2 class="neon" data-t="soon">Coming soon</h2>
+    <p class="note" data-t="soon.p">This page will be designed in the next step. Here it shows the transition between pages.</p>
+  </section>
+</main>
+
+<div class="barre-tickets" id="barre-tickets">
+  <div class="info"><b data-t="bar.title">Last of the Year · 12 Dec</b><span data-t="bar.sub">Last wave · €18</span></div>
+  <a class="btn-tickets" data-xceed target="_blank" rel="noopener" data-t="tickets">Tickets</a>
+</div>
+
+<footer>
+  <div class="slogan neon">No hay perreo sin Gasolina</div>
+  <a href="https://www.instagram.com/gasolina.brussels/" target="_blank" rel="noopener">Instagram · gasolina.brussels</a>
+  <a href="https://www.tiktok.com/@gasolina.brussels" target="_blank" rel="noopener">TikTok · @gasolina.brussels</a>
+  <a href="mailto:fiesta@gasolina.brussels">fiesta@gasolina.brussels</a>
+  <a href="https://xceed.me/en/organizer/gasolina" target="_blank" rel="noopener" data-t="past.all">All events on Xceed</a>
+  <span>RUNNING MATE SRL · BE 0757.921.277</span>
+</footer>
+
+<script>
+/* ---------- Données de la soirée (relevées sur Xceed le 2026-12-10) ---------- */
+const XCEED_EVENT='https://xceed.me/en/brussels/event/gasolina-latino-boiler-club-last-of-the-year/253240/channel/running-mate-srl';
+document.querySelectorAll('[data-xceed]').forEach(a=>a.href=XCEED_EVENT);
+
+/* ---------- Traductions : anglais / espagnol ---------- */
+const T={
+ en:{'nav.home':'Home','nav.events':'Events','nav.concepts':'Concepts','nav.djs':'DJs','nav.gallery':'Gallery','nav.info':'Info','nav.contact':'Contact',
+  tickets:'Tickets',menu:'Menu',close:'Close',scroll:'Scroll',discover:'Discover',
+  'hero.kicker':'Next night · Boiler Club · C12','hero.l1':'Last of','hero.l2':'the year','hero.date':'12 Dec 26',
+  'hero.details':'23:00 – 06:00 · One stage · Reggaeton & perreo · 18+','hero.info':'Event info','hero.telTickets':'Tickets · €18',
+  'next.kicker':'Next night','next.title':'Last of the year',
+  'next.p1':'Gasolina takes over C12 for the last Latino Boiler Club of the year.',
+  'next.p2':"One stage. All of us. A room, a booth, and reggaeton the way we've always played it: loud, close and united.",
+  'next.p3':'The last one of the year. Make it count.',
+  'f.date':'Date','f.dateV':'Saturday 12 December 2026','f.hours':'Hours','f.venue':'Venue','f.age':'Age',
+  'f.venueV':'C12 · Rue du Marché aux Herbes 116, 1000 Brussels','past.l1':'Bourse/Beurs Rooftop · Brussels','past.l2':'C12 · Brussels',
+  'next.starts':'Starts in','c.d':'days','c.h':'hours','c.m':'min','c.s':'sec',
+  'w.early':'Early birds','w.first':'First wave','w.second':'Second wave','w.last':'Last wave','w.sold':'Sold out','w.lastT':'Last tickets',
+  'cta.xceed':'Get tickets on Xceed','cta.get':'Get tickets',
+  'next.note':'Prices go up wave after wave. Non-refundable unless the organiser cancels the event.',
+  'wall.kicker':'The night in pictures','wall.title':'This is how it goes',
+  'fmt.kicker':'Two formats','fmt.title':'Pick your night',
+  'fmt.boiler':'Resident at C12, every other Saturday. One stage, reggaeton & perreo.',
+  'fmt.social':'One Saturday a month, in a historic or iconic venue, 300 to 500 people. Sometimes dance classes, exhibitions, performances.',
+  'past.kicker':'Past nights','past.title':'Already lived','past.d1':'Sat 28 Nov 2026','past.t1':'Social Club x Bourse Rooftop · Final edition of 2026',
+  'past.d2':'Sat 14 Nov 2026','past.t2':'Latino Boiler Club · Two stages (Reggaeton | Salsa/Bachata)','past.all':'All events on Xceed',
+  'end.kicker':'Saturday 12 December · C12','end.title':'Ready to fill up?','end.p':'Last wave: €18. The event can sell out at any moment.','end.btn':'Get my tickets',
+  'bar.title':'Last of the Year · 12 Dec','bar.sub':'Last wave · €18',
+  soon:'Coming soon','soon.p':'This page will be designed in the next step. Here it shows the transition between pages.',
+  'a.5557':'DJ on the decks under the Gasolina neon sign','a.5383':'The crowd under red lights','a.5464':'Dancing in the red light','a.6005':'C12 packed',
+  'a.5335':'Golden backlight on the dancefloor','a.5930':'Two dancers on the floor','a.5589':'Silhouette in red','a.6046':'DJ under the Gasolina sign',
+  'a.5327':'Light beam through the crowd','a.5983':'Dancing in the middle of the crowd','a.5198':'Backlit DJ','a.5158':'DJ under the neon',
+  'a.6059':'DJ in red light','a.5298':'The crowd dancing','a.boiler':'Boiler Club at C12','a.social':'Social Club at the Bourse','a.bourse':'Social Club at Bourse Rooftop'},
+ es:{'nav.home':'Inicio','nav.events':'Eventos','nav.concepts':'Conceptos','nav.djs':'DJs','nav.gallery':'Galería','nav.info':'Info','nav.contact':'Contacto',
+  tickets:'Entradas',menu:'Menú',close:'Cerrar',scroll:'Desliza',discover:'Descubrir',
+  'hero.kicker':'Próxima noche · Boiler Club · C12','hero.l1':'La última','hero.l2':'del año','hero.date':'12 dic 26',
+  'hero.details':'23:00 – 06:00 · Un escenario · Reggaetón y perreo · +18','hero.info':'Info del evento','hero.telTickets':'Entradas · 18 €',
+  'next.kicker':'Próxima noche','next.title':'La última del año',
+  'next.p1':'Gasolina toma C12 para el último Latino Boiler Club del año.',
+  'next.p2':'Un escenario. Todos juntos. Una sala, una cabina y el reggaetón como siempre lo hemos puesto: fuerte, cerca y unidos.',
+  'next.p3':'La última del año. Que valga la pena.',
+  'f.date':'Fecha','f.dateV':'Sábado 12 de diciembre de 2026','f.hours':'Horario','f.venue':'Lugar','f.age':'Edad',
+  'f.venueV':'C12 · Rue du Marché aux Herbes 116, 1000 Bruselas','past.l1':'Bourse/Beurs Rooftop · Bruselas','past.l2':'C12 · Bruselas',
+  'next.starts':'Empieza en','c.d':'días','c.h':'horas','c.m':'min','c.s':'seg',
+  'w.early':'Preventa','w.first':'Primera tanda','w.second':'Segunda tanda','w.last':'Última tanda','w.sold':'Agotado','w.lastT':'Últimas entradas',
+  'cta.xceed':'Compra tus entradas en Xceed','cta.get':'Comprar entradas',
+  'next.note':'Los precios suben con cada tanda. No reembolsable salvo cancelación del evento por el organizador.',
+  'wall.kicker':'La noche en imágenes','wall.title':'Así se vive',
+  'fmt.kicker':'Dos formatos','fmt.title':'Elige tu noche',
+  'fmt.boiler':'Residente en C12, un sábado sí y otro no. Un escenario, reggaetón y perreo.',
+  'fmt.social':'Un sábado al mes, en un lugar histórico o icónico, de 300 a 500 personas. A veces clases de baile, exposiciones, performances.',
+  'past.kicker':'Noches pasadas','past.title':'Ya vividas','past.d1':'Sáb 28 nov 2026','past.t1':'Social Club x Bourse Rooftop · Última edición de 2026',
+  'past.d2':'Sáb 14 nov 2026','past.t2':'Latino Boiler Club · Dos escenarios (Reggaetón | Salsa/Bachata)','past.all':'Todos los eventos en Xceed',
+  'end.kicker':'Sábado 12 de diciembre · C12','end.title':'¿Llenamos el tanque?','end.p':'Última tanda: 18 €. El evento puede agotarse en cualquier momento.','end.btn':'Quiero mis entradas',
+  'bar.title':'La última del año · 12 dic','bar.sub':'Última tanda · 18 €',
+  soon:'Muy pronto','soon.p':'Esta página se diseñará en la siguiente etapa. Aquí muestra la transición entre páginas.',
+  'a.5557':'DJ en la cabina bajo el neón de Gasolina','a.5383':'El público bajo las luces rojas','a.5464':'Bailando en la luz roja','a.6005':'C12 lleno',
+  'a.5335':'Contraluz dorado en la pista','a.5930':'Dos bailarinas en la pista','a.5589':'Silueta en rojo','a.6046':'DJ bajo el letrero de Gasolina',
+  'a.5327':'Haz de luz entre el público','a.5983':'Bailando en medio del público','a.5198':'DJ a contraluz','a.5158':'DJ bajo el neón',
+  'a.6059':'DJ en luz roja','a.5298':'El público bailando','a.boiler':'Boiler Club en C12','a.social':'Social Club en la Bourse','a.bourse':'Social Club en Bourse Rooftop'}
+};
+/* Anglais par défaut à l'arrivée (demande de Romain) ; le choix ES ne vaut que pour la visite en cours */
+let langue=sessionStorage.getItem('gasolina-langue')==='es'?'es':'en';
+const prix=(n)=>langue==='es'?`${n} €`:`€${n}`;
+function traduit(){
+  const d=T[langue];
+  document.documentElement.lang=langue;
+  document.querySelectorAll('[data-t]').forEach(el=>{const k=el.dataset.t;if(d[k]!==undefined)el.textContent=d[k]});
+  document.querySelectorAll('[data-alt]').forEach(el=>el.alt=d[el.dataset.alt]||'');
+  document.querySelectorAll('[data-prix]').forEach(el=>el.textContent=prix(el.dataset.prix));
+  document.querySelectorAll('.langues button').forEach(b=>b.classList.toggle('actif',b.dataset.langue===langue));
+  document.querySelectorAll('[data-xceed]').forEach(a=>a.href=XCEED_EVENT.replace('/en/','/'+langue+'/'));
+}
+document.querySelectorAll('.langues button').forEach(b=>b.addEventListener('click',()=>{
+  if(b.dataset.langue===langue)return;
+  langue=b.dataset.langue;sessionStorage.setItem('gasolina-langue',langue);
+  document.body.classList.add('change-langue');
+  setTimeout(()=>{traduit();document.body.classList.remove('change-langue')},250);
+}));
+traduit();
+
+/* ---------- Vidéos : version téléphone (verticale) ou ordinateur (horizontale) ---------- */
+const doux=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const telephone=matchMedia('(max-width: 960px)').matches||innerHeight>innerWidth;
+const vSrc='medias-web/accueil/hero-'+(telephone?'tel':'ordi');
+const vh=document.getElementById('video-hero'); vh.poster=vSrc+'-poster.jpg'; vh.src=vSrc+'.mp4';
+document.getElementById('video-bande').src=vSrc+'.mp4';
+
+/* ---------- Défilé des DJs résidents (noms relevés sur le site actuel) ---------- */
+const djs=["DJ Smith","DJ Shann","Niki August","Ana Caballero","Ivan Diaz","Triciaa"];
+const tour=djs.map(d=>`<span>${d}</span><em>✦</em>`).join('');
+document.getElementById('piste-dj').innerHTML=tour+tour;
+
+/* ---------- Compte à rebours : 12/12/2026 23:00 heure de Bruxelles ---------- */
+const cible=new Date('2026-12-12T23:00:00+01:00').getTime();
+const deux=n=>String(n).padStart(2,'0');
+function rebours(){const r=Math.max(0,cible-Date.now());
+  j.textContent=deux(Math.floor(r/864e5));h.textContent=deux(Math.floor(r/36e5)%24);
+  m.textContent=deux(Math.floor(r/6e4)%60);s.textContent=deux(Math.floor(r/1e3)%60);}
+rebours();setInterval(rebours,1000);
+
+/* ---------- Navigation avec rideau néon (API Web Animations : la page ne change qu'une fois le rideau fermé) ---------- */
+const voile=document.getElementById('voile'),menu=document.getElementById('menu');
+const fonds={events:'_A7V5383',concepts:'bourse_A7V5319',djs:'_A7V5198',gallery:'_A7V5930',info:'_A7V6005',contact:'_A7V5335'};
+let actuelle=null,occupe=false;
+const attend=ms=>new Promise(r=>setTimeout(r,ms));
+const duree=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--duree'))*1000;
+const couches=[...voile.querySelectorAll('i')];
+const glisse=(de,vers,ordre)=>Promise.all(couches.map((c,k)=>c.animate([{transform:de},{transform:vers}],
+  {duration:duree(),delay:(ordre?k:couches.length-1-k)*60,easing:'cubic-bezier(.77,0,.18,1)',fill:'forwards'}).finished));
+function ouvreMenu(o){menu.classList.toggle('ouvert',o);menu.setAttribute('aria-hidden',!o);document.getElementById('ouvrir-menu').setAttribute('aria-expanded',o)}
+function affiche(nom){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('visible'));
+  if(nom==='home'){document.getElementById('page-home').classList.add('visible')}
+  else{document.getElementById('nom-autre').textContent=T[langue]['nav.'+nom]||nom;
+    document.getElementById('fond-interieur').src='medias-web/accueil/'+(fonds[nom]||'_A7V5383')+'.webp';
+    document.getElementById('page-autre').classList.add('visible')}
+  document.querySelectorAll('nav.liens a').forEach(a=>a.classList.toggle('actif',a.getAttribute('href')==='#'+nom));
+  actuelle=nom;scrollTo(0,0);observe();
+}
+async function va(nom){
+  if(occupe||nom===actuelle){ouvreMenu(false);return}
+  occupe=true;
+  try{
+    document.getElementById('mot-voile').textContent=nom==='home'?'GASOLINA':(T[langue]['nav.'+nom]||nom);
+    voile.classList.add('entre');
+    await glisse('translateY(101%)','translateY(0)',true);
+    ouvreMenu(false);affiche(nom);
+    await attend(220);
+    voile.classList.remove('entre');
+    await glisse('translateY(0)','translateY(-101%)',false);
+  }finally{
+    couches.forEach(c=>c.getAnimations().forEach(a=>a.cancel()));
+    voile.classList.remove('entre');
+    if(actuelle!==nom)affiche(nom);
+    occupe=false;
+  }
+}
+document.querySelectorAll('[data-lien]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const nom=a.getAttribute('href').slice(1);history.pushState(null,'','#'+nom);va(nom)}));
+addEventListener('popstate',()=>va(location.hash.slice(1)||'home'));
+document.getElementById('ouvrir-menu').onclick=()=>ouvreMenu(true);
+document.getElementById('fermer-menu').onclick=()=>ouvreMenu(false);
+document.querySelectorAll('a[href="#next"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();document.getElementById('next').scrollIntoView({behavior:doux?'auto':'smooth'})}));
+
+/* ---------- Révélations au défilement ---------- */
+let obs;
+function observe(){obs&&obs.disconnect();obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vu');obs.unobserve(e.target)}}),{threshold:.12});
+  document.querySelectorAll('.page.visible .revele').forEach(el=>obs.observe(el))}
+const depart=location.hash.slice(1);
+affiche(['home','events','concepts','djs','gallery','info','contact'].includes(depart)?depart:'home');
+
+/* ---------- Barre Tickets en bas sur téléphone : apparaît une fois le haut de page dépassé ---------- */
+const barre=document.getElementById('barre-tickets');
+new IntersectionObserver(([e])=>barre.classList.toggle('visible',!e.isIntersecting&&actuelle==='home'),{threshold:0}).observe(document.getElementById('hero'));
+
+/* ---------- En-tête qui se fonce + parallaxe du mur de photos ---------- */
+const cols=[...document.querySelectorAll('.mur .col')],mur=document.getElementById('mur');
+function auDefilement(){
+  document.getElementById('entete').classList.toggle('plein',scrollY>40);
+  if(!mur.offsetParent)return;
+  const r=mur.getBoundingClientRect(),k=(doux?.35:1)*(telephone?.5:1);
+  cols.forEach(c=>c.style.transform=`translateY(${(r.top-innerHeight/2)*parseFloat(c.dataset.vitesse)*k*3}px)`);
+}
+addEventListener('scroll',()=>requestAnimationFrame(auDefilement),{passive:true});auDefilement();
+
+/* ---------- Inclinaison des cartes au survol (souris seulement) ---------- */
+if(matchMedia('(hover:hover)').matches)document.querySelectorAll('.carte').forEach(c=>{
+  c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5,k=doux?2:6;
+    c.style.transform=`perspective(1000px) rotateY(${x*k}deg) rotateX(${-y*k}deg)`});
+  c.addEventListener('mouseleave',()=>c.style.transform='')});
+</script>
+</body>
+</html>
