@@ -81,8 +81,7 @@ nav.liens a:hover::after,nav.liens a.actif::after{transform:scaleX(1);transform-
 .voile i{position:absolute;inset:0;transform:translateY(101%)}
 .voile i:nth-child(1){background:var(--rouge);box-shadow:0 -10px 60px var(--rouge)}
 .voile i:nth-child(2){background:var(--rouge-fonce)}
-.voile i:nth-child(3){background:#080303;display:flex;align-items:center;justify-content:center;transform:none;clip-path:circle(0% at 50% 50%)}
-.voile canvas{position:absolute;inset:0;width:100%;height:100%}
+.voile i:nth-child(3){background:#080303;display:flex;align-items:center;justify-content:center}
 .voile .mot{position:relative;font-family:var(--titre);font-stretch:125%;font-weight:900;font-size:clamp(52px,13vw,200px);letter-spacing:.04em;opacity:0;transition:opacity .2s .25s;text-transform:uppercase}
 .voile.entre .mot{opacity:1;animation:allume .5s steps(1) .2s}
 @keyframes allume{0%{opacity:.2}30%{opacity:1}45%{opacity:.3}60%,100%{opacity:1}}
@@ -135,22 +134,6 @@ h2{font-family:var(--titre);font-stretch:125%;font-weight:900;font-size:clamp(46
   .hero .details{font-size:14px}
   .etiquette{font-size:10px;letter-spacing:.2em}
 }
-
-/* TUNNEL néon : passage au défilement entre la vidéo et la soirée */
-.tunnel{position:relative;height:240vh;background:#070404}
-.tunnel-colle{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
-.tunnel canvas{position:absolute;inset:0;width:100%;height:100%}
-.tunnel-texte{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 16px;pointer-events:none;will-change:transform,opacity}
-.tunnel-texte .sur-titre{color:var(--or);text-shadow:0 0 12px rgba(255,178,63,.6)}
-.tunnel-texte h2{font-size:clamp(64px,14vw,240px);line-height:.9;letter-spacing:.02em}
-.tunnel-texte .sous{margin-top:16px;font-size:clamp(13px,1.3vw,17px);letter-spacing:.3em;text-transform:uppercase;color:#f0dfd6}
-.hud{position:absolute;font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,234,219,.6);padding:0 0 0 12px;border-left:1px solid var(--rouge);line-height:1.7}
-.hud.hg{top:96px;left:clamp(16px,3vw,40px)}.hud.hd{top:96px;right:clamp(16px,3vw,40px)}
-.hud.bg{bottom:calc(64px + var(--bas));left:clamp(16px,3vw,40px)}.hud.bd{bottom:calc(30px + var(--bas));right:clamp(16px,3vw,40px)}
-.hud b{color:var(--creme);font-weight:500}
-.hud .barre{display:block;width:120px;height:2px;background:rgba(255,234,219,.15);margin-top:6px}
-.hud .barre i{display:block;height:100%;width:0;background:var(--rouge);box-shadow:0 0 8px var(--rouge)}
-@media (max-width:960px){.tunnel{height:200vh}.hud{font-size:9px}.hud.hd,.hud.bd{display:none}.hud.hg{top:122px}.hud.bg{bottom:calc(84px + var(--bas))}}
 
 /* infos de la prochaine soirée */
 .prochaine{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(28px,5vw,80px);align-items:start}
@@ -271,7 +254,6 @@ h2{font-size:clamp(30px,5.4vw,88px);line-height:1;letter-spacing:-.01em}
 .passee h3{font-size:clamp(17px,1.6vw,24px)}
 footer .slogan{font-size:clamp(22px,3.4vw,44px)}
 .appel h2{font-size:clamp(34px,6.6vw,112px)}
-.tunnel-texte h2{font-size:clamp(40px,9vw,150px)}
 .btn-tickets{font-size:14px;letter-spacing:.06em}
 .prochaine .btn-tickets{font-size:17px}
 .appel .btn-tickets{font-size:18px}
@@ -345,7 +327,7 @@ footer .slogan{font-size:clamp(22px,3.4vw,44px)}
   </div>
 </div>
 
-<div class="voile" id="voile"><i></i><i></i><i><canvas id="toile-voile"></canvas><span class="mot neon" id="mot-voile">GASOLINA</span></i></div>
+<div class="voile" id="voile"><i></i><i></i><i><span class="mot neon" id="mot-voile">GASOLINA</span></i></div>
 
 <!-- ============ ACCUEIL ============ -->
 <main class="page" id="page-home">
@@ -378,20 +360,34 @@ footer .slogan{font-size:clamp(22px,3.4vw,44px)}
     <span class="enseigne neon clignote">GASOLINA</span>
   </div>
 
-  <div class="tunnel" id="tunnel">
-    <div class="tunnel-colle">
-      <canvas id="toile-tunnel"></canvas>
-      <div class="hud hg">GASOLINA // <b>Boiler Club</b><span class="barre"><i id="hud-barre"></i></span></div>
-      <div class="hud hd"><b>12.12.2026</b><br>23:00 → 06:00</div>
-      <div class="hud bg"><b>C12</b> · <span data-t="tun.city">Brussels</span><br>Rue du Marché aux Herbes 116</div>
-      <div class="hud bd">Reggaeton · Perreo<br><b>18+</b></div>
-      <div class="tunnel-texte" id="tunnel-texte">
-        <p class="sur-titre" data-t="tun.kicker">Next stop</p>
-        <h2 class="neon">C12 · 12.12</h2>
-        <p class="sous" data-t="tun.sub">Boiler Club · Last of the year</p>
+  <section>
+    <p class="sur-titre revele" data-t="wall.kicker">The night in pictures</p>
+    <h2 class="revele" data-t="wall.title">This is how it goes</h2>
+    <div class="mur" id="mur">
+      <div class="col" data-vitesse="-0.10">
+        <figure><img src="medias-web/accueil/_A7V5557.webp" data-alt="a.5557" alt="" loading="lazy"></figure>
+        <figure><img src="medias-web/accueil/_A7V5383.webp" data-alt="a.5383" alt="" loading="lazy"></figure>
+        <figure><img src="medias-web/accueil/_A7V5464.webp" data-alt="a.5464" alt="" loading="lazy"></figure>
+        <figure><img src="medias-web/accueil/_A7V6005.webp" data-alt="a.6005" alt="" loading="lazy"></figure>
+      </div>
+      <div class="col" data-vitesse="0.08">
+        <figure><img src="medias-web/accueil/_A7V5335.webp" data-alt="a.5335" alt="" loading="lazy"></figure>
+        <figure><img src="medias-web/accueil/_A7V5930.webp" data-alt="a.5930" alt="" loading="lazy"></figure>
+        <figure><img src="medias-web/accueil/_A7V5589.webp" data-alt="a.5589" alt="" loading="lazy"></figure>
+      </div>
+      <div class="col" data-vitesse="-0.16">
+        <figure><img src="medias-web/accueil/_A7V6046.webp" data-alt="a.6046" alt="" loading="lazy"></figure>
+        <figure><img src="medias-web/accueil/_A7V5327.webp" data-alt="a.5327" alt="" loading="lazy"></figure>
+        <figure><img src="medias-web/accueil/_A7V5983.webp" data-alt="a.5983" alt="" loading="lazy"></figure>
+        <figure><img src="medias-web/accueil/_A7V5198.webp" data-alt="a.5198" alt="" loading="lazy"></figure>
+      </div>
+      <div class="col" data-vitesse="0.05">
+        <figure><img src="medias-web/accueil/_A7V5158.webp" data-alt="a.5158" alt="" loading="lazy"></figure>
+        <figure><img src="medias-web/accueil/_A7V6059.webp" data-alt="a.6059" alt="" loading="lazy"></figure>
+        <figure><img src="medias-web/accueil/_A7V5298.webp" data-alt="a.5298" alt="" loading="lazy"></figure>
       </div>
     </div>
-  </div>
+  </section>
 
   <section id="next" class="cristal">
     <div class="prochaine">
@@ -439,34 +435,6 @@ footer .slogan{font-size:clamp(22px,3.4vw,44px)}
 
   <div class="defile"><div class="piste" id="piste-dj"></div></div>
 
-  <section>
-    <p class="sur-titre revele" data-t="wall.kicker">The night in pictures</p>
-    <h2 class="revele" data-t="wall.title">This is how it goes</h2>
-    <div class="mur" id="mur">
-      <div class="col" data-vitesse="-0.10">
-        <figure><img src="medias-web/accueil/_A7V5557.webp" data-alt="a.5557" alt="" loading="lazy"></figure>
-        <figure><img src="medias-web/accueil/_A7V5383.webp" data-alt="a.5383" alt="" loading="lazy"></figure>
-        <figure><img src="medias-web/accueil/_A7V5464.webp" data-alt="a.5464" alt="" loading="lazy"></figure>
-        <figure><img src="medias-web/accueil/_A7V6005.webp" data-alt="a.6005" alt="" loading="lazy"></figure>
-      </div>
-      <div class="col" data-vitesse="0.08">
-        <figure><img src="medias-web/accueil/_A7V5335.webp" data-alt="a.5335" alt="" loading="lazy"></figure>
-        <figure><img src="medias-web/accueil/_A7V5930.webp" data-alt="a.5930" alt="" loading="lazy"></figure>
-        <figure><img src="medias-web/accueil/_A7V5589.webp" data-alt="a.5589" alt="" loading="lazy"></figure>
-      </div>
-      <div class="col" data-vitesse="-0.16">
-        <figure><img src="medias-web/accueil/_A7V6046.webp" data-alt="a.6046" alt="" loading="lazy"></figure>
-        <figure><img src="medias-web/accueil/_A7V5327.webp" data-alt="a.5327" alt="" loading="lazy"></figure>
-        <figure><img src="medias-web/accueil/_A7V5983.webp" data-alt="a.5983" alt="" loading="lazy"></figure>
-        <figure><img src="medias-web/accueil/_A7V5198.webp" data-alt="a.5198" alt="" loading="lazy"></figure>
-      </div>
-      <div class="col" data-vitesse="0.05">
-        <figure><img src="medias-web/accueil/_A7V5158.webp" data-alt="a.5158" alt="" loading="lazy"></figure>
-        <figure><img src="medias-web/accueil/_A7V6059.webp" data-alt="a.6059" alt="" loading="lazy"></figure>
-        <figure><img src="medias-web/accueil/_A7V5298.webp" data-alt="a.5298" alt="" loading="lazy"></figure>
-      </div>
-    </div>
-  </section>
 
   <div class="bande" aria-label="No hay perreo sin Gasolina">
     <video id="video-bande" autoplay muted loop playsinline></video>
@@ -571,7 +539,6 @@ const T={
   'past.d2':'Sat 14 Nov 2026','past.t2':'Latino Boiler Club · Two stages (Reggaeton | Salsa/Bachata)','past.all':'All events on Xceed',
   'end.kicker':'Saturday 12 December · C12','end.title':'Ready to fill up?','end.p':'Last wave: €18. The event can sell out at any moment.','end.btn':'Get my tickets',
   'bar.title':'Last of the Year · 12 Dec','bar.sub':'Last wave · €18',
-  'tun.kicker':'Next stop','tun.sub':'Boiler Club · Last of the year','tun.city':'Brussels',
   soon:'Coming soon','soon.p':'This page will be designed in the next step. Here it shows the transition between pages.',
   'a.5557':'DJ on the decks under the Gasolina neon sign','a.5383':'The crowd under red lights','a.5464':'Dancing in the red light','a.6005':'C12 packed',
   'a.5335':'Golden backlight on the dancefloor','a.5930':'Two dancers on the floor','a.5589':'Silhouette in red','a.6046':'DJ under the Gasolina sign',
@@ -599,7 +566,6 @@ const T={
   'past.d2':'Sáb 14 nov 2026','past.t2':'Latino Boiler Club · Dos escenarios (Reggaetón | Salsa/Bachata)','past.all':'Todos los eventos en Xceed',
   'end.kicker':'Sábado 12 de diciembre · C12','end.title':'¿Llenamos el tanque?','end.p':'Última tanda: 18 €. El evento puede agotarse en cualquier momento.','end.btn':'Quiero mis entradas',
   'bar.title':'La última del año · 12 dic','bar.sub':'Última tanda · 18 €',
-  'tun.kicker':'Próxima parada','tun.sub':'Boiler Club · La última del año','tun.city':'Bruselas',
   soon:'Muy pronto','soon.p':'Esta página se diseñará en la siguiente etapa. Aquí muestra la transición entre páginas.',
   'a.5557':'DJ en la cabina bajo el neón de Gasolina','a.5383':'El público bajo las luces rojas','a.5464':'Bailando en la luz roja','a.6005':'C12 lleno',
   'a.5335':'Contraluz dorado en la pista','a.5930':'Dos bailarinas en la pista','a.5589':'Silueta en rojo','a.6046':'DJ bajo el letrero de Gasolina',
@@ -675,69 +641,8 @@ let actuelle=null,occupe=false;
 const attend=ms=>new Promise(r=>setTimeout(r,ms));
 const duree=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--duree'))*1000;
 const couches=[...voile.querySelectorAll('i')];
-const anime=(el,kf,opt={})=>el.animate(kf,{duration:duree(),easing:'cubic-bezier(.77,0,.18,1)',fill:'forwards',...opt}).finished;
-const ouvert='circle(80% at 50% 50%)',ferme='circle(0% at 50% 50%)';
-
-/* ---------- Moteur du tunnel néon (canvas 2D, sans bibliothèque) ---------- */
-function creeTunnel(toile,{anneaux=22,rayons=46}={}){
-  const ctx=toile.getContext('2d');let w=1,h=1;
-  const traits=Array.from({length:rayons},()=>({a:Math.random()*Math.PI*2,o:Math.random(),v:.6+Math.random()*.9}));
-  const cadre=(x,y,lw,lh,r)=>{ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,lw,lh,r):ctx.rect(x,y,lw,lh)};
-  function taille(){const d=Math.min(devicePixelRatio||1,1.5);w=toile.clientWidth||innerWidth;h=toile.clientHeight||innerHeight;
-    toile.width=Math.round(w*d);toile.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0)}
-  function dessine(phase,force,cx,cy){
-    ctx.globalCompositeOperation='source-over';ctx.fillStyle='#070404';ctx.fillRect(0,0,w,h);
-    const R=Math.max(w,h),g=ctx.createRadialGradient(cx,cy,0,cx,cy,R*.55);
-    g.addColorStop(0,`rgba(255,110,50,${.5*force})`);g.addColorStop(.18,`rgba(200,20,14,${.28*force})`);g.addColorStop(1,'rgba(7,4,4,0)');
-    ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
-    ctx.globalCompositeOperation='lighter';
-    for(let i=0;i<anneaux;i++){
-      const q=((i/anneaux)+phase)%1,s=.012+q*q*q*1.7,lw=w*s,lh=h*s;
-      const x=cx+(w/2-cx)*q-lw/2,y=cy+(h/2-cy)*q-lh/2;
-      const a=Math.min(1,q*5)*(q>.9?(1-q)/.1:1)*force,c=i%4===0?'255,178,63':'255,42,31';
-      cadre(x,y,lw,lh,Math.min(lw,lh)*.14);
-      ctx.lineWidth=2+q*16;ctx.strokeStyle=`rgba(${c},${a*.14})`;ctx.stroke();
-      ctx.lineWidth=.7+q*2.6;ctx.strokeStyle=`rgba(${c},${a*.95})`;ctx.stroke();
-    }
-    ctx.lineCap='round';
-    for(const t of traits){
-      const q=(t.o+phase*t.v*1.6)%1,r1=R*Math.pow(q,2.3)*.85,r2=r1+R*(.01+q*q*.22),cs=Math.cos(t.a),sn=Math.sin(t.a);
-      ctx.lineWidth=.4+q*2.2;ctx.strokeStyle=`rgba(255,234,219,${q*.75*force})`;
-      ctx.beginPath();ctx.moveTo(cx+cs*r1,cy+sn*r1);ctx.lineTo(cx+cs*r2,cy+sn*r2);ctx.stroke();
-    }
-  }
-  taille();addEventListener('resize',taille);
-  return {dessine,taille,get w(){return w},get h(){return h}};
-}
-const ralenti=doux?.4:1;
-
-/* tunnel du rideau : tourne seulement pendant une transition */
-const tunnelVoile=creeTunnel(document.getElementById('toile-voile'),{anneaux:26,rayons:60});
-let boucleVoile=0;
-function lanceVoile(){tunnelVoile.taille();const t0=performance.now();
-  const tour=now=>{const t=(now-t0)/1000;tunnelVoile.dessine(t*1.1*ralenti,1,tunnelVoile.w/2,tunnelVoile.h/2);boucleVoile=requestAnimationFrame(tour)};
-  boucleVoile=requestAnimationFrame(tour)}
-function stoppeVoile(){cancelAnimationFrame(boucleVoile)}
-
-/* tunnel au défilement, entre la vidéo et la soirée */
-const zoneTunnel=document.getElementById('tunnel'),texteTunnel=document.getElementById('tunnel-texte'),barreHud=document.getElementById('hud-barre');
-const tunnelDefile=creeTunnel(document.getElementById('toile-tunnel'),telephone?{anneaux:18,rayons:34}:{});
-let tunnelVisible=false,sx=0,sy=0;
-new IntersectionObserver(([e])=>tunnelVisible=e.isIntersecting,{rootMargin:'100px'}).observe(zoneTunnel);
-if(matchMedia('(hover:hover)').matches)addEventListener('mousemove',e=>{sx=e.clientX/innerWidth-.5;sy=e.clientY/innerHeight-.5},{passive:true});
-(function tourTunnel(now){
-  if(tunnelVisible&&zoneTunnel.offsetParent){
-    const r=zoneTunnel.getBoundingClientRect(),p=Math.min(1,Math.max(0,-r.top/(r.height-innerHeight)));
-    const t=now/1000,w=tunnelDefile.w,h=tunnelDefile.h;
-    const cx=w/2+Math.sin(t*.5)*w*.03+sx*w*.12,cy=h/2+Math.cos(t*.4)*h*.03+sy*h*.12;
-    tunnelDefile.dessine((p*2.4+t*.06)*ralenti,.55+.45*Math.min(1,p*2.5),cx,cy);
-    const e=1-Math.pow(1-Math.min(1,p/.55),3);
-    texteTunnel.style.opacity=Math.min(1,.15+p*3);
-    texteTunnel.style.transform=`scale(${.3+.7*e})`;
-    barreHud.style.width=(p*100).toFixed(1)+'%';
-  }
-  requestAnimationFrame(tourTunnel);
-})(performance.now());
+const glisse=(de,vers,ordre)=>Promise.all(couches.map((c,k)=>c.animate([{transform:de},{transform:vers}],
+  {duration:duree(),delay:(ordre?k:couches.length-1-k)*60,easing:'cubic-bezier(.77,0,.18,1)',fill:'forwards'}).finished));
 function ouvreMenu(o){menu.classList.toggle('ouvert',o);menu.setAttribute('aria-hidden',!o);document.getElementById('ouvrir-menu').setAttribute('aria-expanded',o)}
 function affiche(nom){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('visible'));
@@ -753,21 +658,14 @@ async function va(nom){
   occupe=true;
   try{
     document.getElementById('mot-voile').textContent=nom==='home'?'GASOLINA':(T[langue]['nav.'+nom]||nom);
-    lanceVoile();
     voile.classList.add('entre');
-    /* entrée : deux éclats rouges montent, puis le tunnel s'ouvre depuis le centre */
-    const monte=[{transform:'translateY(101%)'},{transform:'translateY(0)'}];
-    await Promise.all([anime(couches[0],monte),anime(couches[1],monte,{delay:70}),
-      anime(couches[2],[{clipPath:ferme},{clipPath:ouvert}],{delay:150})]);
+    await glisse('translateY(101%)','translateY(0)',true);
     ouvreMenu(false);affiche(nom);
-    couches[0].getAnimations().forEach(a=>a.cancel());couches[1].getAnimations().forEach(a=>a.cancel());
-    await attend(320);
+    await attend(220);
     voile.classList.remove('entre');
-    /* sortie : le tunnel se referme sur son point de fuite et laisse voir la nouvelle page */
-    await anime(couches[2],[{clipPath:ouvert},{clipPath:ferme}],{easing:'cubic-bezier(.7,0,.25,1)'});
+    await glisse('translateY(0)','translateY(-101%)',false);
   }finally{
     couches.forEach(c=>c.getAnimations().forEach(a=>a.cancel()));
-    stoppeVoile();
     voile.classList.remove('entre');
     if(actuelle!==nom)affiche(nom);
     occupe=false;
