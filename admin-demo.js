@@ -761,7 +761,7 @@
     let d;
     try { d = JSON.parse(await fichier.text()); } catch (e) { throw new Error('ce fichier n\'est pas une sauvegarde Gasolina'); }
     if (!d || d.format !== FORMAT || d.version !== 1 || !Array.isArray(d.entrees)) throw new Error('ce fichier n\'est pas une sauvegarde Gasolina');
-    const propres = d.entrees.filter(e => Array.isArray(e) && (e[0] === 'reglages' || ['formulaires', 'communaute', 'campagnes', 'guestlist', 'equipe'].includes(e[0]) || /^media:[\w:#.-]+$/.test(e[0])));
+    const propres = d.entrees.filter(e => Array.isArray(e) && (e[0] === 'reglages' || ['formulaires', 'communaute', 'campagnes', 'guestlist', 'equipe', 'boite'].includes(e[0]) || /^media:[\w:#.-]+$/.test(e[0])));
     const regl = propres.find(e => e[0] === 'reglages');
     if (regl && (typeof regl[1] !== 'object' || regl[1] === null)) throw new Error('réglages illisibles');
     const prets = propres.map(([k, v]) => (v && v.__fichier) ? [k, { __fichier: true, type: String(v.type || ''), octets: de64(v.b64) }] : [k, v]);

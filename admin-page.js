@@ -19,7 +19,7 @@
   const op = (mode, f) => base.then(db => new Promise((ok, ko) => { const t = db.transaction('kv', mode), r = f(t.objectStore('kv')); t.oncomplete = () => ok(r && r.result); t.onerror = () => ko(t.error || new Error('stockage refusé')); }));
   const lit = k => op('readonly', st => st.get(k));
   const ecrit = (k, v) => op('readwrite', st => st.put(v, k));
-  let R = {}, F = [], C = {}, CAMP = [], GL = { soirees: [] }, EQ = [];
+  let R = {}, F = [], C = {}, CAMP = [], GL = { soirees: [] }, EQ = [], BOITE = [];
   async function charge() {
     R = (await lit('reglages')) || {};
     F = (await lit('formulaires')) || [];
@@ -27,6 +27,8 @@
     CAMP = (await lit('campagnes')) || [];
     GL = (await lit('guestlist')) || { soirees: [] };
     EQ = (await lit('equipe')) || [];
+    BOITE = (await lit('boite')) || [];
+    if (synchroBoite()) await ecrit('boite', BOITE);
   }
 
   /* ---------- accès ---------- */
@@ -76,15 +78,80 @@
   const nouvellesDemandes = () => F.filter(f => (f.type === 'reservation' || f.type === 'contact') && !f.statut).length;
   const signalementsOuverts = () => C.signalements.filter(s => !s.traite).length;
 
+  /* ---------- boîte de réception triée ----------
+     DÉMO : tri simulé par mots-clés, dans le navigateur.
+     VRAI SITE : chaque e-mail reçu est lu par Claude Opus 5.5 côté serveur (voir docs/tri-mails.md),
+     qui renvoie catégorie, résumé, raison, action et montant cité. Claude ne répond jamais seul. */
+  const CATS = {
+    opportunite: { nom: 'Opportunité', icone: '⭐', classe: 'or', rang: 0, action: 'Répondre vite : demander le budget, la date, le nombre de personnes et qui décide.' },
+    important: { nom: 'Important', icone: '❗', classe: 'rouge', rang: 1, action: 'Traiter aujourd\'hui et garder une trace écrite de la réponse.' },
+    collaboration: { nom: 'Collaboration', icone: '🤝', classe: 'vert', rang: 2, action: 'Regarder le profil (Instagram, références), puis proposer un appel.' },
+    autre: { nom: 'À lire', icone: '📥', classe: '', rang: 3, action: 'À lire quand il y a le temps.' },
+    pub: { nom: 'Pub / prospection', icone: '🗑️', classe: '', rang: 4, action: 'Rien à faire.' } };
+  const MOTS = {
+    pub: /unsubscribe|se désabonner|\bseo\b|backlinks?|crypto|bitcoin|promo code|webinar|marketing agency|agence marketing|growth hacking/gi,
+    important: /urgent|plainte|complaint|rembours\w*|refund|police|sécurité|security|harc[eè]lement|harass\w*|avocat|lawyer|mise en demeure|impayée?|unpaid|sabam|assurance|insurance|annul\w*|cancel\w*|bless[ée]e?s?|injur\w*/gi,
+    opportunite: /sponsor\w*|budget|devis|quote|cachet|\bfee\b|privatis\w*|private event|soirée privée|corporate|entreprise|team.?building|festival|marque|brand|tourn[ée]e|contrat|contract|investi\w*|franchise|rémunér\w*|\bpaid\b|tarif|\d[\d .,]*\s?(?:€|eur\b|euros?)/gi,
+    collaboration: /collab\w*|partenariat|partnership|partner|\bdj\b|artiste|artist|line.?up|venue|\blieu\b|\bsalle\b|\bhost\b|co-?organi\w*|influenc\w*|photograph\w*|vidéaste|videograph\w*|content creator|résidence|residency/gi };
+  function trieDemo(m) {
+    const t = (m.objet || '') + '\n' + (m.texte || '');
+    let cat = 'autre', trouves = [];
+    for (const c of ['pub', 'important', 'opportunite', 'collaboration']) {
+      const r = t.match(MOTS[c]);
+      if (r) { cat = c; trouves = [...new Set(r.map(x => x.toLowerCase().trim()))].slice(0, 4); break; }
+    }
+    const montant = (t.match(/\d[\d .,]*\d\s?(?:€|eur\b|euros?)|\d\s?(?:€|eur\b|euros?)/i) || [''])[0];
+    const net = String(m.texte || '').replace(/\s+/g, ' ').trim();
+    return { categorie: cat, resume: net.slice(0, 180) + (net.length > 180 ? '…' : ''), pourquoi: trouves.length ? 'Mots repérés : ' + trouves.join(', ') : 'Aucun signal particulier.', action: CATS[cat].action, montant, par: 'démo (mots-clés)' };
+  }
+  function synchroBoite() {                       // les messages du formulaire de contact du site arrivent aussi ici
+    let change = false;
+    for (const f of F) if (f.type === 'contact' && !BOITE.some(m => m.ref === f.date)) {
+      const d = f.donnees || {};
+      const m = { id: id(), ref: f.date, source: 'Formulaire du site', de: String(d.email || '').toLowerCase(), nom: d.nom || '', objet: 'Message du site (booking / presse)', texte: String(d.message || ''), recu: f.date, statut: 'nouveau' };
+      m.tri = trieDemo(m); BOITE.push(m); change = true;
+    }
+    return change;
+  }
+  const aMettreEnAvant = m => m.statut !== 'traite' && ['opportunite', 'important', 'collaboration'].includes(m.tri.categorie);
+  let filtreBoite = 'avant';
+  function boite() {
+    const ouverts = c => BOITE.filter(m => m.statut !== 'traite' && m.tri.categorie === c).length;
+    const FILTRES = [['avant', 'À mettre en avant', BOITE.filter(aMettreEnAvant).length]]
+      .concat(Object.entries(CATS).map(([k, c]) => [k, c.icone + ' ' + c.nom, ouverts(k)]))
+      .concat([['traite', 'Traités', BOITE.filter(m => m.statut === 'traite').length], ['tout', 'Tout', BOITE.length]]);
+    const liste = BOITE.filter(m => filtreBoite === 'tout' || (filtreBoite === 'traite' ? m.statut === 'traite' : filtreBoite === 'avant' ? aMettreEnAvant(m) : m.statut !== 'traite' && m.tri.categorie === filtreBoite))
+      .sort((a, b) => CATS[a.tri.categorie].rang - CATS[b.tri.categorie].rang || new Date(b.recu) - new Date(a.recu));
+    return `${DEMO}<h1>Boîte de réception</h1><p class="intro">Les e-mails reçus sur fiesta@gasolina.brussels et les messages du site, triés : opportunités pour gagner de l'argent ou grandir, e-mails importants, collaborations. Les plus utiles passent en tête.</p>
+      <div class="alerte" style="margin-bottom:16px">Démo : le tri est simulé par des mots-clés. Sur le vrai site, Claude Opus 5.5 lit chaque e-mail, le résume et explique pourquoi il le met en avant. Il ne répond jamais seul : la réponse reste la tienne.</div>
+      <div class="actions" style="margin-bottom:14px">${FILTRES.map(([k, n, c]) => `<button class="btn petit${filtreBoite === k ? ' plein' : ''}" data-filtre-boite="${k}">${e(n)}${c ? ' · ' + c : ''}</button>`).join('')}</div>
+      ${liste.length ? `<div class="courriers">${liste.map(carteMail).join('')}</div>` : '<p class="vide">Rien ici pour l\'instant.</p>'}
+      <h2>Essayer avec un e-mail reçu</h2><div class="carte"><p class="note">Colle un e-mail (ou invente-en un) pour voir où il est rangé. Sur le vrai site, cette étape est automatique.</p>
+        <div class="deux"><label>De (e-mail)<input type="email" data-bm-de maxlength="120"></label><label>Objet<input type="text" data-bm-objet maxlength="160"></label></div>
+        <label>Texte de l'e-mail<textarea data-bm-texte maxlength="5000"></textarea></label><button class="btn plein" data-bm-ajoute style="align-self:flex-start">Trier cet e-mail</button><p class="note" data-bm-retour></p></div>`;
+  }
+  function carteMail(m) {
+    const c = CATS[m.tri.categorie], mailOk = /^[^@\s<>"?&]+@[^@\s<>"?&]+\.[^@\s<>"?&]+$/.test(m.de || '');
+    return `<article class="courrier${m.tri.categorie === 'opportunite' && m.statut !== 'traite' ? ' vedette' : ''}${m.statut === 'traite' ? ' fait' : ''}" data-mail="${e(m.id)}">
+      <div class="actions" style="justify-content:space-between;align-items:center"><span class="badge ${c.classe}">${c.icone} ${e(c.nom)}</span><span class="note">${e(date(m.recu))} · ${e(m.source)}</span></div>
+      <h3>${e(m.objet || '(sans objet)')}</h3><div class="note">De : ${m.nom ? e(m.nom) + ' · ' : ''}${e(m.de)}</div>
+      <p>${e(m.tri.resume)}</p>${m.tri.montant ? `<div><span class="badge or">Montant cité : ${e(m.tri.montant)}</span></div>` : ''}
+      <div class="note"><b>Pourquoi :</b> ${e(m.tri.pourquoi)}</div><div class="note"><b>À faire :</b> ${e(m.tri.action)}</div>
+      <details><summary class="note">Voir l'e-mail complet</summary><div class="texte-mail">${e(m.texte).replace(/\n/g, '<br>')}</div></details>
+      <div class="actions" style="align-items:center">${mailOk ? `<a class="btn petit plein" href="mailto:${e(m.de)}?subject=${encodeURIComponent('Re: ' + (m.objet || ''))}">Répondre</a>` : ''}
+        ${m.statut === 'traite' ? `<button class="btn petit" data-rouvre="${e(m.id)}">Remettre à traiter</button>` : `<button class="btn petit" data-traite-mail="${e(m.id)}">Marquer traité</button>`}
+        <select class="corrige" data-corrige="${e(m.id)}" aria-label="Corriger la catégorie">${Object.entries(CATS).map(([k, x]) => `<option value="${k}" ${k === m.tri.categorie ? 'selected' : ''}>${k === m.tri.categorie ? 'Catégorie : ' : 'Corriger → '}${e(x.nom)}</option>`).join('')}</select></div></article>`;
+  }
+
   /* ---------- rendu ---------- */
   const SECTIONS = [
-    ['apercu', 'Vue d\'ensemble'], ['emails', 'E-mails'], ['audience', 'Membres & abonnés'], ['demandes', 'Demandes'], ['boutique', 'Boutique'],
+    ['apercu', 'Vue d\'ensemble'], ['boite', 'Boîte de réception'], ['emails', 'E-mails'], ['audience', 'Membres & abonnés'], ['demandes', 'Demandes'], ['boutique', 'Boutique'],
     ['guestlist', 'Guestlist'], ['votes', 'Votes'], ['communaute', 'Modération'], ['equipe', 'Équipe'], ['outils', 'Outils & légal']];
   let section = (location.hash || '#apercu').slice(1);
   let brouillon = null;                         // campagne en cours d'écriture
 
   function coquille(contenu) {
-    const pastille = { demandes: nouvellesDemandes(), communaute: signalementsOuverts(), boutique: commandes().filter(c => !c.statut || c.statut === 'a-preparer').length };
+    const pastille = { boite: BOITE.filter(aMettreEnAvant).length, demandes: nouvellesDemandes(), communaute: signalementsOuverts(), boutique: commandes().filter(c => !c.statut || c.statut === 'a-preparer').length };
     app.innerHTML = `<div class="appli"><nav class="cote" aria-label="Sections">
       <div class="logo">GASOLINA</div><div class="sous-logo">Tableau de bord</div>
       ${SECTIONS.filter(([k]) => PEUT[role](k)).map(([k, n]) => `<a class="nav${k === section ? ' actif' : ''}" href="#${k}">${e(n)}${pastille[k] ? `<span class="n">${pastille[k]}</span>` : ''}</a>`).join('')}
@@ -93,7 +160,7 @@
   }
   function affiche() {
     if (!PEUT[role](section)) section = SECTIONS.find(([k]) => PEUT[role](k))[0];
-    const f = { apercu, emails, audiencePage, demandes, boutique, guestlist, votes, communaute, equipe, outils }[section === 'audience' ? 'audiencePage' : section];
+    const f = { apercu, boite, emails, audiencePage, demandes, boutique, guestlist, votes, communaute, equipe, outils }[section === 'audience' ? 'audiencePage' : section];
     coquille(f ? f() : '');
     document.title = 'Gasolina · ' + (SECTIONS.find(([k]) => k === section) || ['', ''])[1];
   }
@@ -103,10 +170,12 @@
 
   function apercu() {
     const p = prochaine(), a = abonnes(), j = Math.ceil((new Date(p.date) - Date.now()) / 864e5);
+    const prio = BOITE.filter(aMettreEnAvant).sort((a, b) => CATS[a.tri.categorie].rang - CATS[b.tri.categorie].rang || new Date(b.recu) - new Date(a.recu));
     const top = questionsVote().map(q => q.resultats[0] && q.resultats[0].n ? `${e(q.q)} <b>${e(q.resultats[0].o)}</b>` : '').filter(Boolean);
     return `${DEMO}<h1>Vue d'ensemble</h1><p class="intro">Tout ce qu'il faut pour gérer Gasolina : la prochaine soirée, la communauté, les demandes et la boutique.</p>
       <div class="carte"><span class="note">PROCHAINE SOIRÉE${j >= 0 ? ' · dans ' + j + ' jour' + (j > 1 ? 's' : '') : ''}</span><h2 style="margin:0">${e(p.nom)}</h2><div>${e(p.quand)} · ${e(p.lieu)}</div>
         <div class="actions"><a class="btn plein" href="#emails" data-annonce>✉ Annoncer la soirée à ${a.length} abonné${a.length > 1 ? 's' : ''}</a><a class="btn" href="${e(p.lien)}" target="_blank" rel="noopener">Billetterie Xceed ↗</a><a class="btn" href="#guestlist">Guestlist</a></div></div>
+      ${prio.length ? `<h2>À mettre en avant</h2><div class="carte">${prio.slice(0, 3).map(m => `<div><span class="badge ${CATS[m.tri.categorie].classe}">${CATS[m.tri.categorie].icone} ${e(CATS[m.tri.categorie].nom)}</span> ${e(m.objet || '(sans objet)')} <span class="note">· ${e(m.de)}</span></div>`).join('')}<a class="btn petit" href="#boite" style="align-self:flex-start">Ouvrir la boîte de réception (${prio.length})</a></div>` : ''}
       <h2>En chiffres</h2><div class="chiffres">
         <div class="chiffre"><b>${membres().length}</b><small>Membres (Google)</small></div>
         <div class="chiffre"><b>${membres().filter(m => m.acheteur).length}</b><small>Acheteurs reconnus</small></div>
@@ -280,6 +349,10 @@
     if (t.matches('[data-b]')) { litBrouillon(); affiche(); }
     if (t.matches('[data-statut]')) { F[+t.dataset.statut].statut = t.value; await ecrit('formulaires', F); affiche(); }
     if (t.matches('[data-statut-cmd]')) { F[+t.dataset.statutCmd].statut = t.value; await ecrit('formulaires', F); affiche(); }
+    if (t.matches('[data-corrige]')) {
+      const m = BOITE.find(x => x.id === t.dataset.corrige);
+      if (m && CATS[t.value]) { m.tri = Object.assign({}, m.tri, { categorie: t.value, action: CATS[t.value].action, pourquoi: 'Corrigé par l\'admin (était : ' + CATS[m.tri.categorie].nom + ').', corrige: true }); await ecrit('boite', BOITE); affiche(); }
+    }
     if (t.matches('[data-soiree-gl]')) { soireeGL = t.value; affiche(); }
     if (t.matches('[data-arrive]')) { const s = GL.soirees.find(x => x.id === soireeGL); const i = s.invites.find(x => x.id === t.dataset.arrive); if (i) { i.arrive = t.checked; i.heure = t.checked ? new Date().toISOString() : null; } await ecrit('guestlist', GL); affiche(); }
   });
@@ -349,6 +422,17 @@
       const mail = document.querySelector('[data-eq-mail]').value.trim().toLowerCase(), r = document.querySelector('[data-eq-role]').value;
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail) || mail === compte.email || EQ.some(x => x.email === mail)) { document.querySelector('[data-eq-err]').textContent = 'E-mail invalide ou déjà dans l\'équipe.'; return; }
       EQ.push({ email: mail, role: ROLES[r] ? r : 'porte' }); await ecrit('equipe', EQ); affiche(); return;
+    }
+    if (d.filtreBoite) { filtreBoite = d.filtreBoite; affiche(); return; }
+    if (d.traiteMail || d.rouvre) { const m = BOITE.find(x => x.id === (d.traiteMail || d.rouvre)); if (m) m.statut = d.traiteMail ? 'traite' : 'nouveau'; await ecrit('boite', BOITE); affiche(); return; }
+    if (d.bmAjoute !== undefined) {
+      const de = document.querySelector('[data-bm-de]').value.trim().toLowerCase(), objet = document.querySelector('[data-bm-objet]').value.trim().slice(0, 160), texte = document.querySelector('[data-bm-texte]').value.trim().slice(0, 5000);
+      if (!texte) { document.querySelector('[data-bm-retour]').textContent = 'Colle au moins le texte de l\'e-mail.'; return; }
+      const m = { id: id(), source: 'Essai (collé)', de: de.slice(0, 120), nom: '', objet, texte, recu: new Date().toISOString(), statut: 'nouveau' };
+      m.tri = trieDemo(m); BOITE.push(m); await ecrit('boite', BOITE);
+      filtreBoite = 'tout'; affiche();
+      document.querySelector('[data-bm-retour]').textContent = 'Rangé dans : ' + CATS[m.tri.categorie].icone + ' ' + CATS[m.tri.categorie].nom + '.';
+      return;
     }
     if (d.retireEq) { EQ.splice(+d.retireEq, 1); await ecrit('equipe', EQ); affiche(); return; }
   });
