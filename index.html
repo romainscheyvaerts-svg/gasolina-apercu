@@ -7,14 +7,24 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Gasolina — Latin &amp; Reggaeton Parties in Brussels</title>
 <link rel="icon" href="data:,">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Rye&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preload" href="medias-web/polices/unbounded-900.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="medias-web/polices/rye-400.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="medias-web/polices/space-grotesk-400.woff" as="font" type="font/woff" crossorigin>
+<style>
+/* polices hébergées avec le site (scripts/polices.py) : aucun appel à Google, rendu identique partout */
+@font-face{font-family:"Unbounded";font-weight:800;font-style:normal;font-display:swap;src:url(medias-web/polices/unbounded-800.woff) format("woff")}
+@font-face{font-family:"Unbounded";font-weight:900;font-style:normal;font-display:swap;src:url(medias-web/polices/unbounded-900.woff) format("woff")}
+@font-face{font-family:"Rye";font-weight:400;font-style:normal;font-display:swap;src:url(medias-web/polices/rye-400.woff) format("woff")}
+@font-face{font-family:"Space Grotesk";font-weight:400;font-style:normal;font-display:swap;src:url(medias-web/polices/space-grotesk-400.woff) format("woff")}
+@font-face{font-family:"Space Grotesk";font-weight:500;font-style:normal;font-display:swap;src:url(medias-web/polices/space-grotesk-500.woff) format("woff")}
+@font-face{font-family:"Space Grotesk";font-weight:700;font-style:normal;font-display:swap;src:url(medias-web/polices/space-grotesk-700.woff) format("woff")}
+</style>
 <style>
 :root{
   --noir:#070404; --creme:#ffeadb; --gris:#b09d97;
   --rouge:#ff2a1f; --rouge-fonce:#9d0c0a; --or:#ffb23f;
   --chaleur:linear-gradient(100deg,var(--rouge) 0%,#ff6a2b 30%,var(--or) 50%,#ff6a2b 70%,var(--rouge) 100%);
-  --titre:"Archivo","Arial Black",sans-serif; --logo:"Rye","Rockwell Extra Bold",serif;
+  --titre:"Unbounded","Arial Black",sans-serif; --logo:"Rye","Rockwell Extra Bold",serif;
   --texte:"Space Grotesk",system-ui,sans-serif;
   --duree:.6s; --bas:env(safe-area-inset-bottom,0px);
 }
@@ -45,7 +55,7 @@ body::after{content:"";position:fixed;inset:0;z-index:91;pointer-events:none;bac
 /* ---------- EN-TÊTE ---------- */
 header{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px clamp(16px,3vw,40px);padding-top:max(16px,env(safe-area-inset-top));transition:background .4s,backdrop-filter .4s}
 header.plein{background:rgba(7,4,4,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.logo{font-family:var(--titre);font-stretch:125%;font-weight:900;font-size:28px;letter-spacing:.06em;line-height:1}
+.logo{font-family:var(--titre);font-weight:900;font-size:28px;letter-spacing:.06em;line-height:1}
 nav.liens{display:flex;gap:clamp(14px,2.2vw,34px)}
 nav.liens a{position:relative;font-size:13px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;padding:8px 0;color:#f0dfd6;transition:color .3s,text-shadow .3s}
 nav.liens a::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:2px;background:var(--rouge);box-shadow:0 0 10px var(--rouge);transform:scaleX(0);transform-origin:right;transition:transform .35s}
@@ -55,7 +65,7 @@ nav.liens a:hover::after,nav.liens a.actif::after{transform:scaleX(1);transform-
 .langues{display:flex;border:1px solid rgba(255,234,219,.3);border-radius:999px;overflow:hidden}
 .langues button{min-width:44px;height:40px;font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--gris);transition:background .3s,color .3s}
 .langues button.actif{background:var(--creme);color:#140605}
-.btn-tickets{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-family:var(--titre);font-stretch:125%;font-weight:900;font-size:16px;letter-spacing:.1em;text-transform:uppercase;padding:10px 22px;border-radius:999px;color:#1a0503;
+.btn-tickets{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-family:var(--titre);font-weight:900;font-size:16px;letter-spacing:.1em;text-transform:uppercase;padding:10px 22px;border-radius:999px;color:#1a0503;
   background:var(--chaleur);background-size:250% 100%;animation:chaleur 4s linear infinite;box-shadow:0 0 26px rgba(255,42,31,.55);transition:transform .25s,box-shadow .25s}
 .btn-tickets:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 0 46px rgba(255,42,31,.85)}
 .btn-tickets:active{transform:scale(.97)}
@@ -70,7 +80,7 @@ nav.liens a:hover::after,nav.liens a.actif::after{transform:scaleX(1);transform-
 
 .menu-plein{position:fixed;inset:0;z-index:60;background:#0b0505;display:flex;flex-direction:column;justify-content:center;padding:90px 28px calc(28px + var(--bas));gap:2px;clip-path:circle(0% at calc(100% - 44px) 40px);transition:clip-path .7s cubic-bezier(.7,0,.2,1);visibility:hidden}
 .menu-plein.ouvert{clip-path:circle(150% at calc(100% - 44px) 40px);visibility:visible}
-.menu-plein a.lien{font-family:var(--titre);font-stretch:125%;font-weight:900;font-size:clamp(40px,12vw,90px);line-height:1.08;text-transform:uppercase;padding:2px 0}
+.menu-plein a.lien{font-family:var(--titre);font-weight:900;font-size:clamp(40px,12vw,90px);line-height:1.08;text-transform:uppercase;padding:2px 0}
 .menu-plein a.lien:hover,.menu-plein a.lien:active{color:#fff;text-shadow:0 0 18px var(--rouge),0 0 40px var(--rouge)}
 .menu-plein .fermer{position:absolute;top:max(16px,env(safe-area-inset-top));right:16px;display:block}
 .menu-plein .bas-menu{margin-top:28px;display:flex;flex-direction:column;gap:14px}
@@ -82,7 +92,7 @@ nav.liens a:hover::after,nav.liens a.actif::after{transform:scaleX(1);transform-
 .voile i:nth-child(1){background:var(--rouge);box-shadow:0 -10px 60px var(--rouge)}
 .voile i:nth-child(2){background:var(--rouge-fonce)}
 .voile i:nth-child(3){background:#080303;display:flex;align-items:center;justify-content:center}
-.voile .mot{position:relative;font-family:var(--titre);font-stretch:125%;font-weight:900;font-size:clamp(52px,13vw,200px);letter-spacing:.04em;opacity:0;transition:opacity .2s .25s;text-transform:uppercase}
+.voile .mot{position:relative;font-family:var(--titre);font-weight:900;font-size:clamp(52px,13vw,200px);letter-spacing:.04em;opacity:0;transition:opacity .2s .25s;text-transform:uppercase}
 .voile.entre .mot{opacity:1;animation:allume .5s steps(1) .2s}
 @keyframes allume{0%{opacity:.2}30%{opacity:1}45%{opacity:.3}60%,100%{opacity:1}}
 
@@ -90,7 +100,7 @@ nav.liens a:hover::after,nav.liens a.actif::after{transform:scaleX(1);transform-
 .page{display:none}.page.visible{display:block}
 section{padding:clamp(72px,10vw,140px) clamp(16px,4vw,56px)}
 .sur-titre{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--gris);margin-bottom:16px}
-h2{font-family:var(--titre);font-stretch:125%;font-weight:900;font-size:clamp(46px,8vw,130px);line-height:.95;text-transform:uppercase}
+h2{font-family:var(--titre);font-weight:900;font-size:clamp(46px,8vw,130px);line-height:.95;text-transform:uppercase}
 .revele{opacity:0;transform:translateY(40px);transition:opacity .9s,transform .9s cubic-bezier(.2,.7,.1,1)}
 .revele.vu{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.revele{transform:translateY(12px);transition-duration:.5s}}
@@ -109,7 +119,7 @@ h2{font-family:var(--titre);font-stretch:125%;font-weight:900;font-size:clamp(46
 .etiquette{display:inline-flex;gap:10px;align-items:center;font-size:12px;letter-spacing:.26em;text-transform:uppercase;margin-bottom:18px;background:rgba(7,4,4,.4);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:8px 14px;border-radius:999px}
 .etiquette .point{width:8px;height:8px;border-radius:50%;background:var(--rouge);box-shadow:0 0 14px var(--rouge);animation:pulse 1.2s infinite}
 @keyframes pulse{50%{opacity:.25}}
-.titre-geant{font-family:var(--titre);font-stretch:125%;font-weight:900;font-size:clamp(56px,min(11vw,15svh),190px);line-height:.98;text-transform:uppercase;text-shadow:0 6px 40px rgba(0,0,0,.45)}
+.titre-geant{font-family:var(--titre);font-weight:900;font-size:clamp(56px,min(11vw,15svh),190px);line-height:.98;text-transform:uppercase;text-shadow:0 6px 40px rgba(0,0,0,.45)}
 .titre-geant .ligne{display:block;overflow:hidden;padding-top:.04em;margin-top:-.06em}
 .titre-geant .ligne:first-child{margin-top:0}
 .titre-geant .ligne span{display:inline-block;animation:sort 1.1s cubic-bezier(.2,.8,.1,1) both}
@@ -121,7 +131,7 @@ h2{font-family:var(--titre);font-stretch:125%;font-weight:900;font-size:clamp(46
 .pastille:hover{transform:scale(1.06);background:#fff;box-shadow:0 0 30px rgba(255,42,31,.6)}
 .pastille.chaude{background:var(--chaleur);background-size:250% 100%;animation:chaleur 4s linear infinite}
 .hero .details{margin-top:20px;font-size:15px;line-height:1.6;color:#f3e3da;text-shadow:0 2px 12px rgba(0,0,0,.6)}
-.hero .enseigne{position:absolute!important;bottom:calc(26px + var(--bas));left:50%;transform:translateX(-50%);font-family:var(--titre);font-stretch:125%;font-weight:900;font-size:clamp(26px,3vw,40px);letter-spacing:.08em}
+.hero .enseigne{position:absolute!important;bottom:calc(26px + var(--bas));left:50%;transform:translateX(-50%);font-family:var(--titre);font-weight:900;font-size:clamp(26px,3vw,40px);letter-spacing:.08em}
 .hero .boutons-tel{display:none}
 .indice-defile{position:absolute!important;bottom:calc(32px + var(--bas));right:clamp(16px,4vw,56px);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--gris);writing-mode:vertical-rl}
 @media (max-width:960px){
@@ -144,13 +154,13 @@ h2{font-family:var(--titre);font-stretch:125%;font-weight:900;font-size:clamp(46
 .fiche dt{color:var(--gris);text-transform:uppercase;letter-spacing:.16em;font-size:12px;padding-top:3px}
 .rebours{display:flex;gap:clamp(10px,2vw,22px);margin:6px 0 26px}
 .rebours div{text-align:center;min-width:56px}
-.rebours strong{display:block;font-family:var(--titre);font-stretch:125%;font-weight:900;font-size:clamp(40px,5vw,64px);line-height:1;font-variant-numeric:tabular-nums}
+.rebours strong{display:block;font-family:var(--titre);font-weight:900;font-size:clamp(40px,5vw,64px);line-height:1;font-variant-numeric:tabular-nums}
 .rebours small{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gris)}
 .vagues{list-style:none;display:flex;flex-direction:column;gap:10px}
 .vague{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px;border-radius:14px;border:1px solid rgba(255,234,219,.14);background:rgba(255,234,219,.03)}
 .vague .nom{font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:14px}
 .vague .etat{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gris);margin-top:4px}
-.vague .prix{font-family:var(--titre);font-stretch:125%;font-weight:900;font-size:26px}
+.vague .prix{font-family:var(--titre);font-weight:900;font-size:26px}
 .vague.epuise{opacity:.45}.vague.epuise .prix{text-decoration:line-through}
 .vague.ouverte{border-color:var(--rouge);background:rgba(255,42,31,.1);box-shadow:0 0 30px rgba(255,42,31,.25)}
 .vague.ouverte .etat{color:var(--or)}
@@ -161,7 +171,7 @@ h2{font-family:var(--titre);font-stretch:125%;font-weight:900;font-size:clamp(46
 .defile{border-block:1px solid rgba(255,234,219,.12);overflow:hidden;padding:20px 0;background:#0a0505}
 .defile .piste{display:flex;width:max-content;animation:defile 30s linear infinite}
 .defile:hover .piste{animation-play-state:paused}
-.defile span{font-family:var(--titre);font-stretch:125%;font-weight:900;font-size:clamp(38px,6vw,86px);text-transform:uppercase;padding:0 24px;white-space:nowrap;color:transparent;-webkit-text-stroke:1.2px rgba(255,234,219,.65);transition:color .3s,text-shadow .3s}
+.defile span{font-family:var(--titre);font-weight:900;font-size:clamp(38px,6vw,86px);text-transform:uppercase;padding:0 24px;white-space:nowrap;color:transparent;-webkit-text-stroke:1.2px rgba(255,234,219,.65);transition:color .3s,text-shadow .3s}
 .defile span:hover{color:var(--creme);-webkit-text-stroke:0;text-shadow:0 0 14px var(--rouge),0 0 34px var(--rouge)}
 .defile em{font-style:normal;color:var(--rouge);text-shadow:0 0 12px var(--rouge);font-size:clamp(24px,3vw,44px);align-self:center}
 @keyframes defile{to{transform:translateX(-50%)}}
@@ -178,7 +188,7 @@ h2{font-family:var(--titre);font-stretch:125%;font-weight:900;font-size:clamp(46
 /* bande où les lettres laissent voir la vidéo */
 .bande{position:relative;overflow:hidden;background:#000;isolation:isolate}
 .bande video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;filter:brightness(1.5) contrast(1.1) saturate(1.2)}
-.bande .masque{position:relative;z-index:1;background:#000;color:#fff;mix-blend-mode:multiply;font-family:var(--titre);font-stretch:125%;font-weight:900;text-transform:uppercase;font-size:clamp(54px,12.2vw,230px);line-height:.95;padding:clamp(40px,6vw,90px) clamp(16px,4vw,56px);white-space:nowrap}
+.bande .masque{position:relative;z-index:1;background:#000;color:#fff;mix-blend-mode:multiply;font-family:var(--titre);font-weight:900;text-transform:uppercase;font-size:clamp(54px,12.2vw,230px);line-height:.95;padding:clamp(40px,6vw,90px) clamp(16px,4vw,56px);white-space:nowrap}
 .bande .masque span{display:block}
 .bande .masque span:nth-child(2){text-align:right}
 @media (max-width:960px){.bande .masque{white-space:normal;font-size:21vw;line-height:.9;padding-block:46px}.bande .masque span:nth-child(2){text-align:left}}
@@ -194,7 +204,7 @@ h2{font-family:var(--titre);font-stretch:125%;font-weight:900;font-size:clamp(46
 .carte:hover img{transform:scale(1.12)}
 .carte .bord{position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1.5px var(--teinte),0 0 40px var(--teinte);opacity:0;transition:opacity .4s}
 .carte:hover .bord{opacity:1}
-.carte h3{font-family:var(--titre);font-stretch:125%;font-weight:900;font-size:clamp(46px,5.4vw,86px);line-height:.92;text-transform:uppercase}
+.carte h3{white-space:pre-line;font-family:var(--titre);font-weight:900;font-size:clamp(46px,5.4vw,86px);line-height:.92;text-transform:uppercase}
 .carte p{color:#f0dfd6;margin-top:12px;max-width:44ch;line-height:1.55}
 .bouton-pose{align-self:flex-start;display:inline-flex;align-items:center;min-height:46px;margin-top:20px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;border:1px solid rgba(255,234,219,.55);padding:0 22px;border-radius:999px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);background:rgba(0,0,0,.25);transition:background .3s,color .3s}
 .bouton-pose:hover{background:var(--creme);color:#000}
@@ -207,7 +217,7 @@ h2{font-family:var(--titre);font-stretch:125%;font-weight:900;font-size:clamp(46
 .passee img{width:150px;height:190px;object-fit:cover;border-radius:12px}
 @media (max-width:960px){.passee{grid-template-columns:104px 1fr;gap:14px}.passee img{width:104px;height:132px}}
 .passee .date{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gris)}
-.passee h3{font-family:var(--titre);font-stretch:125%;font-weight:900;font-size:clamp(22px,2.2vw,32px);line-height:1.05;text-transform:uppercase;margin-top:8px}
+.passee h3{font-family:var(--titre);font-weight:900;font-size:clamp(22px,2.2vw,32px);line-height:1.05;text-transform:uppercase;margin-top:8px}
 .passee .lieu{font-size:14px;color:#f0dfd6;margin-top:8px}
 .tous{display:inline-flex;margin-top:26px}
 
@@ -234,7 +244,7 @@ h2{font-family:var(--titre);font-stretch:125%;font-weight:900;font-size:clamp(46
 .interieur p.note{color:#f0dfd6;margin-top:18px;max-width:60ch}
 
 footer{padding:56px clamp(16px,4vw,56px) calc(110px + var(--bas));border-top:1px solid rgba(255,234,219,.1);display:flex;flex-wrap:wrap;gap:18px 28px;justify-content:space-between;color:var(--gris);font-size:14px}
-footer .slogan{font-family:var(--titre);font-stretch:125%;font-weight:900;font-size:clamp(32px,5vw,64px);text-transform:uppercase;width:100%}
+footer .slogan{font-family:var(--titre);font-weight:900;font-size:clamp(32px,5vw,64px);text-transform:uppercase;width:100%}
 footer a{min-height:44px;display:inline-flex;align-items:center}
 footer a:hover{color:var(--creme)}
 
@@ -269,7 +279,7 @@ footer .slogan{font-size:clamp(22px,3.4vw,44px)}
 
 .badge-rond{position:relative;width:150px;aspect-ratio:1;flex:none}
 .badge-rond svg{width:100%;height:100%;animation:tourne 22s linear infinite;overflow:visible}
-.badge-rond text{fill:var(--creme);font-family:var(--titre);font-stretch:125%;font-weight:800;font-size:13.4px;letter-spacing:2.2px;text-transform:uppercase}
+.badge-rond text{fill:var(--creme);font-family:var(--titre);font-weight:800;font-size:13.4px;letter-spacing:2.2px;text-transform:uppercase}
 .badge-rond .g{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--logo);font-size:68px;line-height:1;color:var(--creme);text-shadow:0 0 10px var(--rouge),0 0 26px var(--rouge);padding-top:6px}
 @keyframes tourne{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.badge-rond svg{animation-duration:60s}}
@@ -438,7 +448,7 @@ footer .slogan{font-size:clamp(22px,3.4vw,44px)}
 
   <div class="bande" aria-label="No hay perreo sin Gasolina">
     <video id="video-bande" autoplay muted loop playsinline></video>
-    <div class="masque" aria-hidden="true"><span>No hay perreo</span><span>sin Gasolina</span></div>
+    <div class="masque" aria-hidden="true"><span data-t="band.l1">No hay perreo</span><span data-t="band.l2">sin Gasolina</span></div>
   </div>
 
   <section>
@@ -448,14 +458,16 @@ footer .slogan{font-size:clamp(22px,3.4vw,44px)}
       <article class="carte revele" style="--teinte:var(--rouge)">
         <img src="medias-web/accueil/_A7V6046.webp" data-alt="a.boiler" alt="" loading="lazy">
         <span class="bord"></span>
-        <h3>Boiler<br>Club</h3>
+        <h3 data-t="fmt.boilerT">Boiler
+Club</h3>
         <p data-t="fmt.boiler">Resident at C12, every other Saturday. One stage, reggaeton &amp; perreo.</p>
         <a href="#concepts" class="bouton-pose" data-lien data-t="discover">Discover</a>
       </article>
       <article class="carte revele" style="--teinte:var(--or)">
         <img src="medias-web/accueil/bourse_A7V5319.webp" data-alt="a.social" alt="" loading="lazy">
         <span class="bord"></span>
-        <h3>Social<br>Club</h3>
+        <h3 data-t="fmt.socialT">Social
+Club</h3>
         <p data-t="fmt.social">One Saturday a month, in a historic or iconic venue, 300 to 500 people. Sometimes dance classes, exhibitions, performances.</p>
         <a href="#concepts" class="bouton-pose" data-lien data-t="discover">Discover</a>
       </article>
@@ -502,17 +514,18 @@ footer .slogan{font-size:clamp(22px,3.4vw,44px)}
 </div>
 
 <footer>
-  <div class="slogan neon">No hay perreo sin Gasolina</div>
+  <div class="slogan neon" data-t="foot.slogan">No hay perreo sin Gasolina</div>
   <a href="https://www.instagram.com/gasolina.brussels/" target="_blank" rel="noopener">Instagram · gasolina.brussels</a>
   <a href="https://www.tiktok.com/@gasolina.brussels" target="_blank" rel="noopener">TikTok · @gasolina.brussels</a>
   <a href="mailto:fiesta@gasolina.brussels">fiesta@gasolina.brussels</a>
   <a href="https://xceed.me/en/organizer/gasolina" target="_blank" rel="noopener" data-t="past.all">All events on Xceed</a>
   <span>RUNNING MATE SRL · BE 0757.921.277</span>
+  <a href="#admin" id="lien-admin">Admin</a>
 </footer>
 
 <script>
 /* ---------- Données de la soirée (relevées sur Xceed le 2026-12-10) ---------- */
-const XCEED_EVENT='https://xceed.me/en/brussels/event/gasolina-latino-boiler-club-last-of-the-year/253240/channel/running-mate-srl';
+let XCEED_EVENT='https://xceed.me/en/brussels/event/gasolina-latino-boiler-club-last-of-the-year/253240/channel/running-mate-srl';
 document.querySelectorAll('[data-xceed]').forEach(a=>a.href=XCEED_EVENT);
 
 /* ---------- Traductions : anglais / espagnol ---------- */
@@ -539,6 +552,7 @@ const T={
   'past.d2':'Sat 14 Nov 2026','past.t2':'Latino Boiler Club · Two stages (Reggaeton | Salsa/Bachata)','past.all':'All events on Xceed',
   'end.kicker':'Saturday 12 December · C12','end.title':'Ready to fill up?','end.p':'Last wave: €18. The event can sell out at any moment.','end.btn':'Get my tickets',
   'bar.title':'Last of the Year · 12 Dec','bar.sub':'Last wave · €18',
+  'band.l1':'No hay perreo','band.l2':'sin Gasolina','fmt.boilerT':'Boiler\nClub','fmt.socialT':'Social\nClub','foot.slogan':'No hay perreo sin Gasolina',
   soon:'Coming soon','soon.p':'This page will be designed in the next step. Here it shows the transition between pages.',
   'a.5557':'DJ on the decks under the Gasolina neon sign','a.5383':'The crowd under red lights','a.5464':'Dancing in the red light','a.6005':'C12 packed',
   'a.5335':'Golden backlight on the dancefloor','a.5930':'Two dancers on the floor','a.5589':'Silhouette in red','a.6046':'DJ under the Gasolina sign',
@@ -566,6 +580,7 @@ const T={
   'past.d2':'Sáb 14 nov 2026','past.t2':'Latino Boiler Club · Dos escenarios (Reggaetón | Salsa/Bachata)','past.all':'Todos los eventos en Xceed',
   'end.kicker':'Sábado 12 de diciembre · C12','end.title':'¿Llenamos el tanque?','end.p':'Última tanda: 18 €. El evento puede agotarse en cualquier momento.','end.btn':'Quiero mis entradas',
   'bar.title':'La última del año · 12 dic','bar.sub':'Última tanda · 18 €',
+  'band.l1':'No hay perreo','band.l2':'sin Gasolina','fmt.boilerT':'Boiler\nClub','fmt.socialT':'Social\nClub','foot.slogan':'No hay perreo sin Gasolina',
   soon:'Muy pronto','soon.p':'Esta página se diseñará en la siguiente etapa. Aquí muestra la transición entre páginas.',
   'a.5557':'DJ en la cabina bajo el neón de Gasolina','a.5383':'El público bajo las luces rojas','a.5464':'Bailando en la luz roja','a.6005':'C12 lleno',
   'a.5335':'Contraluz dorado en la pista','a.5930':'Dos bailarinas en la pista','a.5589':'Silueta en rojo','a.6046':'DJ bajo el letrero de Gasolina',
@@ -627,7 +642,7 @@ const tour=djs.map(d=>`<span>${d}</span><em>✦</em>`).join('');
 document.getElementById('piste-dj').innerHTML=tour+tour;
 
 /* ---------- Compte à rebours : 12/12/2026 23:00 heure de Bruxelles ---------- */
-const cible=new Date('2026-12-12T23:00:00+01:00').getTime();
+let cible=new Date('2026-12-12T23:00:00+01:00').getTime();
 const deux=n=>String(n).padStart(2,'0');
 function rebours(){const r=Math.max(0,cible-Date.now());
   j.textContent=deux(Math.floor(r/864e5));h.textContent=deux(Math.floor(r/36e5)%24);
@@ -704,5 +719,6 @@ if(matchMedia('(hover:hover)').matches)document.querySelectorAll('.carte').forEa
     c.style.transform=`perspective(1000px) rotateY(${x*k}deg) rotateX(${-y*k}deg)`});
   c.addEventListener('mouseleave',()=>c.style.transform='')});
 </script>
+<script src="admin-demo.js"></script>
 </body>
 </html>
