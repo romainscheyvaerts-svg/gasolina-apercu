@@ -99,8 +99,14 @@ h2{font-family:var(--titre);font-size:clamp(46px,8vw,130px);line-height:.95;text
 /* HERO plein écran, façon affiche vivante */
 .hero{position:relative;height:100svh;min-height:560px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:90px 20px 110px}
 .hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+/* tant que la vidéo ne joue pas (iPhone en économie d'énergie), l'image avance doucement */
+.hero video.immobile{animation:approche 9s ease-in-out infinite alternate}
+@keyframes approche{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.16) translate(-2%,-3%)}}
+@media (prefers-reduced-motion:reduce){.hero video.immobile{animation-duration:18s}}
 .hero .voile-hero{position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse at 50% 50%,rgba(7,4,4,.25),rgba(7,4,4,.55) 75%),linear-gradient(180deg,rgba(7,4,4,.45),transparent 25%,transparent 65%,rgba(7,4,4,.85))}
-.hero>*:not(video):not(.voile-hero){position:relative;z-index:2}
+.hero>*:not(video):not(.voile-hero):not(.anim){position:relative;z-index:2}
+.hero img.anim,.bande img.anim{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.bande img.anim{filter:brightness(1.5) contrast(1.1) saturate(1.2)}
 .etiquette{display:inline-flex;gap:10px;align-items:center;font-size:12px;letter-spacing:.26em;text-transform:uppercase;margin-bottom:18px;background:rgba(7,4,4,.4);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:8px 14px;border-radius:999px}
 .etiquette .point{width:8px;height:8px;border-radius:50%;background:var(--rouge);box-shadow:0 0 14px var(--rouge);animation:pulse 1.2s infinite}
 @keyframes pulse{50%{opacity:.25}}
@@ -179,12 +185,12 @@ h2{font-family:var(--titre);font-size:clamp(46px,8vw,130px);line-height:.95;text
 @media (prefers-reduced-motion:reduce){.defile .piste{animation-duration:80s}}
 
 /* mur de photos en parallaxe */
-.mur{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:46px;height:min(120vh,1300px);overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(180deg,transparent,#000 10%,#000 90%,transparent)}
+.mur{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:46px;height:min(78vh,820px);overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(180deg,transparent,#000 10%,#000 90%,transparent)}
 .mur .col{display:flex;flex-direction:column;gap:16px;will-change:transform}
 .mur figure{border-radius:16px;overflow:hidden}
 .mur img{width:100%;height:auto;transition:transform .8s cubic-bezier(.2,.7,.1,1),filter .6s;filter:saturate(.92) brightness(.88)}
 .mur figure:hover img{transform:scale(1.06);filter:saturate(1.2) brightness(1.05)}
-@media (max-width:960px){.mur{grid-template-columns:repeat(2,1fr);gap:10px;height:105svh}.mur .col{gap:10px}.mur .col:nth-child(n+3){display:none}.mur figure{border-radius:12px}}
+@media (max-width:960px){.mur{grid-template-columns:repeat(2,1fr);gap:10px;height:62svh;margin-top:30px}.mur .col{gap:10px}.mur .col:nth-child(n+3){display:none}.mur figure{border-radius:12px}}
 
 /* bande où les lettres laissent voir la vidéo */
 .bande{position:relative;overflow:hidden;background:#000;isolation:isolate}
@@ -561,8 +567,30 @@ traduit();
 const doux=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const telephone=matchMedia('(max-width: 960px)').matches||innerHeight>innerWidth;
 const vSrc='medias-web/accueil/hero-'+(telephone?'tel':'ordi');
-const vh=document.getElementById('video-hero'); vh.poster=vSrc+'-poster.jpg'; vh.src=vSrc+'.mp4';
-document.getElementById('video-bande').src=vSrc+'.mp4';
+const vh=document.getElementById('video-hero'),vb=document.getElementById('video-bande');
+/* iPhone : la lecture automatique exige muet + en ligne, posés AVANT la source ;
+   en mode économie d'énergie Safari la refuse : on relance au premier toucher, et l'image bouge en attendant */
+[vh,vb].forEach(v=>{v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','')});
+vh.poster=vSrc+'-poster.jpg';vh.src=vSrc+'.mp4';vb.src=vSrc+'.mp4';
+/* Parade : si la vidéo refuse de jouer (économie d'énergie), on pose par-dessus une image WebP animée,
+   que l'iPhone anime toujours ; dès que la vidéo joue (après un toucher), l'image s'efface. */
+const ANIM='medias-web/accueil/hero-tel-anim.webp';
+function versImage(v){
+  if(v._anim||!v.paused)return;
+  const img=new Image();img.className='anim';img.alt='';img.decoding='async';img.src=ANIM;
+  v.after(img);v._anim=img;
+}
+function versVideo(v){if(v._anim){v._anim.remove();v._anim=null}}
+const lance=v=>{const p=v.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name==='NotAllowedError')versImage(v)});};
+const suit=()=>vh.classList.toggle('immobile',vh.paused);
+['play','playing','pause','emptied'].forEach(ev=>vh.addEventListener(ev,suit));
+vh.classList.add('immobile');
+[vh,vb].forEach(v=>{v.addEventListener('canplay',()=>lance(v),{once:true});v.addEventListener('playing',()=>versVideo(v));lance(v);
+  setTimeout(()=>{if(v.paused||v.currentTime===0)versImage(v)},2500)});
+const auGeste=()=>{[vh,vb].forEach(v=>{if(v.paused)lance(v)})};
+['touchstart','touchend','click','scroll','keydown'].forEach(ev=>addEventListener(ev,auGeste,{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)auGeste()});
+new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.target.paused)lance(e.target)})).observe(vh);
 
 /* ---------- Défilé des DJs résidents (noms relevés sur le site actuel) ---------- */
 const djs=["DJ Smith","DJ Shann","Niki August","Ana Caballero","Ivan Diaz","Triciaa"];
