@@ -108,7 +108,11 @@
   @media (max-width:960px){.son-site{bottom:calc(84px + env(safe-area-inset-bottom))}
     .adm-panneau{top:auto;width:100vw;height:min(78vh,640px);border-left:0;border-top:1px solid rgba(255,234,219,.15);border-radius:18px 18px 0 0;transform:translateY(105%)}
     .adm-barre .aide{display:none}}
-  .logo img{height:34px;width:auto;display:block}`;
+  .logo img{height:34px;width:auto;display:block}
+  .adm-aller{position:fixed;left:12px;bottom:calc(56px + env(safe-area-inset-bottom));z-index:96;display:none;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;background:var(--or,#f5b342);color:#1a0503;font:800 13px var(--texte);letter-spacing:.06em;text-decoration:none;box-shadow:0 0 22px rgba(245,179,66,.45);transition:transform .2s}
+  .adm-aller:hover{transform:translateY(-2px)}
+  .adm-aller.visible{display:inline-flex}
+  @media (max-width:960px){.adm-aller{bottom:calc(84px + env(safe-area-inset-bottom))}}`;
   document.head.appendChild(css);
 
   /* ---------- éléments de l'interface ---------- */
@@ -131,7 +135,15 @@
   const modale = document.createElement('div'); modale.className = 'adm-modale';
   const son = document.createElement('button'); son.className = 'son-site'; son.type = 'button';
   const audio = new Audio(); audio.loop = true; audio.preload = 'auto';
-  document.body.append(barre, fond, panneau, modale, son);
+  // admin connecté : bouton toujours visible vers le tableau de bord (en édition comme après « Quitter »)
+  const aller = document.createElement('a'); aller.className = 'adm-aller'; aller.href = 'admin.html';
+  aller.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Tableau de bord';
+  function majAller() {
+    let c = null; try { c = JSON.parse(localStorage.getItem(CLE_ADMIN) || 'null'); } catch (e) {}
+    const ok = sessionStorage.getItem('gasolina-admin-ok');
+    aller.classList.toggle('visible', !!(c && ok && ok === c.email));
+  }
+  document.body.append(barre, fond, panneau, modale, son, aller);
 
   const echappe = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let selection = null;
@@ -621,7 +633,7 @@
   /* ---------- clic en mode édition : on modifie au lieu de naviguer ---------- */
   document.addEventListener('click', e => {
     if (!document.body.classList.contains('adm-edition')) return;
-    if (e.target.closest('.adm-barre,.adm-panneau,.adm-modale,.adm-dl,.langues,.btn-menu,.menu-plein .fermer,.bl-panier,.bl-panier-btn,.cm-compte,.cm-tiroir,.cm-modale')) return;
+    if (e.target.closest('.adm-aller,.adm-barre,.adm-panneau,.adm-modale,.adm-dl,.langues,.btn-menu,.menu-plein .fermer,.bl-panier,.bl-panier-btn,.cm-compte,.cm-tiroir,.cm-modale')) return;
     e.preventDefault(); e.stopPropagation();
     const el = e.target.closest('[data-edit]') || (e.target !== document.body && e.target !== document.documentElement ? e.target : null);
     if (el) ouvreElement(el, false);
@@ -814,6 +826,7 @@
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     marque();
     document.body.classList.add('adm-edition');
+    majAller();
     if (typeof ouvreMenu === 'function') ouvreMenu(false);
   }
   const lien = document.getElementById('lien-admin');
@@ -823,8 +836,8 @@
   document.body.appendChild(Object.assign(document.createElement('div'), { className: 'adm-enregistre', textContent: '✓ Enregistré', role: 'status' }));
 
   /* ---------- démarrage ---------- */
-  marque();
-  appliqueTout().then(() => { marque(); if (location.hash === '#admin') ouvreConnexion(); })
+  marque(); majAller();
+  appliqueTout().then(() => { marque(); if (location.hash === '#admin') { if (aller.classList.contains('visible')) entreEdition(); else ouvreConnexion(); } })
     .catch(err => console.warn('Démo admin : réglages non chargés', err));
   audio.addEventListener('pause', majSon); audio.addEventListener('play', majSon);
 })();
