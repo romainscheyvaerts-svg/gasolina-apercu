@@ -375,7 +375,7 @@
   const NOMS_DEMANDES = { newsletter: 'Inscription newsletter', reservation: 'Demande de table / anniversaire', contact: 'Message booking / presse', commande: 'Commande boutique (non payée, démo)' };
   if (GB) GB.recoit = async (type, donnees) => {
     const l = (await lit('formulaires')) || [];
-    l.unshift({ type, donnees, date: new Date().toISOString() });
+    l.unshift({ type, donnees, date: new Date().toISOString(), langue: typeof GB.langue === 'function' ? GB.langue() : 'en' });
     await ecrit('formulaires', l.slice(0, 500));
   };
   async function editeDemandes() {
@@ -761,7 +761,7 @@
     let d;
     try { d = JSON.parse(await fichier.text()); } catch (e) { throw new Error('ce fichier n\'est pas une sauvegarde Gasolina'); }
     if (!d || d.format !== FORMAT || d.version !== 1 || !Array.isArray(d.entrees)) throw new Error('ce fichier n\'est pas une sauvegarde Gasolina');
-    const propres = d.entrees.filter(e => Array.isArray(e) && (e[0] === 'reglages' || ['formulaires', 'communaute', 'campagnes', 'guestlist', 'equipe', 'boite'].includes(e[0]) || /^media:[\w:#.-]+$/.test(e[0])));
+    const propres = d.entrees.filter(e => Array.isArray(e) && (e[0] === 'reglages' || ['formulaires', 'communaute', 'campagnes', 'guestlist', 'equipe', 'boite', 'assistant'].includes(e[0]) || /^media:[\w:#.-]+$/.test(e[0])));
     const regl = propres.find(e => e[0] === 'reglages');
     if (regl && (typeof regl[1] !== 'object' || regl[1] === null)) throw new Error('réglages illisibles');
     const prets = propres.map(([k, v]) => (v && v.__fichier) ? [k, { __fichier: true, type: String(v.type || ''), octets: de64(v.b64) }] : [k, v]);
@@ -807,7 +807,8 @@
       } else if (mail !== compte.email) { err.textContent = 'Cet e-mail n\'est pas administrateur.'; return; }
       sessionStorage.setItem('gasolina-admin-ok', premiere ? mail : compte.email); ferme(); entreEdition();
     };
-    setTimeout(() => modale.querySelector('#adm-mail').focus(), 50);
+    // curseur dans l'e-mail, sauf si la saisie a déjà commencé (sinon un remplissage rapide perdait le code)
+    setTimeout(() => { const m = modale.querySelector('#adm-mail'); if (m && !modale.contains(document.activeElement)) m.focus(); }, 50);
   }
   function entreEdition() {
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});

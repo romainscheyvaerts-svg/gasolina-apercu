@@ -200,7 +200,28 @@
   tiroir.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.dataset.msg) { const b = tiroir.querySelector(`[data-envoie="${CSS.escape(ev.target.dataset.msg)}"]`); if (b) b.click(); } });
 
   /* ---------- blocs « vote » et « mur des rencontres » ---------- */
+  // Un redessin (après un enregistrement, un changement de langue…) ne doit jamais effacer ce que le visiteur est en train d'écrire.
+  const cleChamp = c => {
+    const z = c.closest('[data-commu]'); if (!z) return null;
+    const n = c.dataset.prop !== undefined ? 'prop:' + c.dataset.prop : c.dataset.mot !== undefined ? 'mot:' + c.dataset.mot
+      : c.hasAttribute('data-texte') ? 'texte' : c.hasAttribute('data-soiree') ? 'soiree' : null;
+    return n ? (z.dataset.bloc || '') + '|' + n : null;
+  };
   function hydrate() {
+    const valeurs = {}; let focus = null;
+    document.querySelectorAll('[data-commu] input, [data-commu] textarea, [data-commu] select').forEach(c => {
+      const k = cleChamp(c); if (!k) return;
+      valeurs[k] = c.value;
+      if (c === document.activeElement) { focus = { k }; try { focus.deb = c.selectionStart; focus.fin = c.selectionEnd; } catch (x) { /* select */ } }
+    });
+    dessine();
+    document.querySelectorAll('[data-commu] input, [data-commu] textarea, [data-commu] select').forEach(c => {
+      const k = cleChamp(c); if (!k || valeurs[k] === undefined) return;
+      if (c.tagName === 'SELECT') { if ([...c.options].some(o => o.value === valeurs[k])) c.value = valeurs[k]; } else c.value = valeurs[k];
+      if (focus && focus.k === k) { c.focus({ preventScroll: true }); try { if (focus.deb != null) c.setSelectionRange(focus.deb, focus.fin); } catch (x) { /* select */ } }
+    });
+  }
+  function dessine() {
     const m = moi();
     document.querySelectorAll('[data-commu="vote"]').forEach(z => {
       const bloc = trouveBloc(z.dataset.bloc); if (!bloc) return;
@@ -248,11 +269,13 @@
       const l = C.propositions[b.dataset.propose] = C.propositions[b.dataset.propose] || [];
       if (!l.some(p => p.texte.toLowerCase() === t.toLowerCase())) l.push({ texte: t, par: m.id, date: new Date().toISOString() });
       (C.votes[b.dataset.propose] = C.votes[b.dataset.propose] || {})[m.id] = t;
+      ch.value = '';
     }
     if (b.dataset.publie && m.acheteur) {
       const z = b.closest('.cm-form'), t = z.querySelector('[data-texte]').value.trim();
       if (t.length < 10) { z.querySelector('[data-retour]').textContent = W('court'); return; }
       C.posts.push({ id: id(), bloc: b.dataset.publie, auteur: m.id, soiree: z.querySelector('[data-soiree]').value.slice(0, 120), texte: t.slice(0, 280), date: new Date().toISOString() });
+      z.querySelector('[data-texte]').value = '';
     }
     if (b.dataset.repond && m.acheteur) {
       const p = C.posts.find(x => x.id === b.dataset.repond);

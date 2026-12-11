@@ -19,7 +19,7 @@
   const op = (mode, f) => base.then(db => new Promise((ok, ko) => { const t = db.transaction('kv', mode), r = f(t.objectStore('kv')); t.oncomplete = () => ok(r && r.result); t.onerror = () => ko(t.error || new Error('stockage refusé')); }));
   const lit = k => op('readonly', st => st.get(k));
   const ecrit = (k, v) => op('readwrite', st => st.put(v, k));
-  let R = {}, F = [], C = {}, CAMP = [], GL = { soirees: [] }, EQ = [], BOITE = [];
+  let R = {}, F = [], C = {}, CAMP = [], GL = { soirees: [] }, EQ = [], BOITE = [], ASS = {};
   async function charge() {
     R = (await lit('reglages')) || {};
     F = (await lit('formulaires')) || [];
@@ -28,6 +28,7 @@
     GL = (await lit('guestlist')) || { soirees: [] };
     EQ = (await lit('equipe')) || [];
     BOITE = (await lit('boite')) || [];
+    ASS = Object.assign({ dates: true, reponses: true, propositions: [], derniere: null, connecte: null }, (await lit('assistant')) || {});
     if (synchroBoite()) await ecrit('boite', BOITE);
   }
 
@@ -38,7 +39,7 @@
     if (compte && mail === compte.email) return 'admin';
     const m = EQ.find(x => x.email === mail); return m && ['admin', 'editeur', 'porte'].includes(m.role) ? m.role : null;
   }
-  const PEUT = { admin: () => true, editeur: s => s !== 'equipe', porte: s => s === 'guestlist' };
+  const PEUT = { admin: () => true, editeur: s => s !== 'equipe', porte: s => s === 'guestlist' };   // l'éditeur valide aussi les propositions de l'assistant
 
   /* ---------- données dérivées ---------- */
   const blocs = t => (R.blocs || []).filter(b => b.type === t);
@@ -75,7 +76,7 @@
     return a;
   }
   const commandes = () => F.filter(f => f.type === 'commande');
-  const nouvellesDemandes = () => F.filter(f => (f.type === 'reservation' || f.type === 'contact') && !f.statut).length;
+  const nouvellesDemandes = () => F.filter(f => (f.type === 'reservation' || f.type === 'contact') && !f.statut && !f.repondu).length;
   const signalementsOuverts = () => C.signalements.filter(s => !s.traite).length;
 
   /* ---------- boîte de réception triée ----------
@@ -143,15 +144,136 @@
         <select class="corrige" data-corrige="${e(m.id)}" aria-label="Corriger la catégorie">${Object.entries(CATS).map(([k, x]) => `<option value="${k}" ${k === m.tri.categorie ? 'selected' : ''}>${k === m.tri.categorie ? 'Catégorie : ' : 'Corriger → '}${e(x.nom)}</option>`).join('')}</select></div></article>`;
   }
 
+  /* ---------- assistant Claude ----------
+     DÉMO : des règles simples remplacent Claude (c'est écrit sur la page).
+     VRAI SITE (docs/assistant-claude.md) : tâches planifiées sur le serveur, Claude Opus 5.5 propose, l'admin valide. */
+  const MOIS = { jan: 0, janv: 0, ene: 0, feb: 1, fev: 1, 'fév': 1, mar: 2, apr: 3, avr: 3, abr: 3, may: 4, mai: 4, jun: 5, juin: 5, jul: 6, juil: 6, aug: 7, aou: 7, 'aoû': 7, ago: 7, sep: 8, sept: 8, oct: 9, nov: 10, dec: 11, 'déc': 11, dic: 11 };
+  function dateAgenda(t) {                         // « Sat 12 Dec 2026 · 23:00 » -> Date (heure de Bruxelles, 23:00 par défaut)
+    const m = String(t || '').toLowerCase().match(/(\d{1,2})\s+([a-zéû]{3,5})\.?\s+(\d{4})(?:\D+(\d{1,2})[:h](\d{2}))?/);
+    if (!m || MOIS[m[2]] === undefined) return null;
+    const hh = m[4] ? +m[4] : 23, mm = m[5] ? +m[5] : 0, mo = MOIS[m[2]] + 1;
+    const d = new Date(`${m[3]}-${String(mo).padStart(2, '0')}-${String(+m[1]).padStart(2, '0')}T${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:00+01:00`);
+    return isNaN(d) ? null : d;
+  }
+  const SENSIBLE = new RegExp(MOTS.important.source, 'i');
+  const TEXTES = {
+    en: { bonjour: n => `Hi ${n || 'there'},`, merci: 'Thanks for your message.', resa: (t, p, d) => `Thanks for your ${t} request${p ? ' for ' + p + ' people' : ''}${d ? ' on ' + d : ''}.`,
+      types: { table: 'table', birthday: 'birthday', guestlist: 'guestlist' }, age: 'Entry is 18+ with a valid ID.', fin: 'See you on the dancefloor,\nGasolina', soiree: (n, q, l) => `Our next night: ${n} · ${q} · ${l}.` },
+    es: { bonjour: n => `¡Hola ${n || ''}!`.replace(' !', '!'), merci: 'Gracias por tu mensaje.', resa: (t, p, d) => `Gracias por tu solicitud de ${t}${p ? ' para ' + p + ' personas' : ''}${d ? ' el ' + d : ''}.`,
+      types: { table: 'mesa', birthday: 'cumpleaños', guestlist: 'guestlist' }, age: 'Entrada +18 con documento de identidad.', fin: 'Nos vemos en la pista,\nGasolina', soiree: (n, q, l) => `Nuestra próxima fiesta: ${n} · ${q} · ${l}.` } };
+  function brouillonReponse(f) {
+    const d = f.donnees || {}, L = TEXTES[f.langue === 'es' ? 'es' : 'en'], p = prochaine();
+    const lignes = [L.bonjour(d.nom), ''];
+    if (f.type === 'reservation') {
+      lignes.push(L.resa(L.types[d.type] || d.type || '', d.personnes, d.date), '');
+      if (d.type === 'table') lignes.push('[À COMPLÉTER : prix et disponibilité de la table]');
+      else if (d.type === 'birthday') lignes.push('[À COMPLÉTER : ce que Gasolina offre pour un anniversaire]');
+      else lignes.push('[À COMPLÉTER : réponse pour la guestlist]');
+      lignes.push(L.age, L.soiree(p.nom, p.quand, p.lieu));
+    } else {
+      lignes.push(L.merci, '', '[À COMPLÉTER : réponse]');
+    }
+    lignes.push('', L.fin);
+    return lignes.join('\n');
+  }
+  async function lanceAssistant() {
+    const avant = ASS.propositions.length, deja = cle => ASS.propositions.some(x => x.cle === cle), maintenant = Date.now();
+    if (ASS.dates) {
+      const cible = new Date(R.date || '2026-12-12T23:00:00+01:00');
+      const dates = blocs('agenda').flatMap(b => (b.d.dates || []).map(x => ({ bloc: b.id, x, d: dateAgenda(x.date) }))).filter(o => o.d);
+      if (maintenant > cible.getTime() + 7 * 36e5) {                 // la soirée annoncée est finie (fin vers 06:00)
+        const suivante = dates.filter(o => o.d.getTime() > maintenant).sort((a, b) => a.d - b.d)[0];
+        if (suivante) {
+          const cle = 'date:' + suivante.d.toISOString();
+          if (!deja(cle)) ASS.propositions.push({ id: id(), cle, type: 'date', statut: 'attente', cree: new Date().toISOString(), titre: 'Passer le compte à rebours à la soirée suivante',
+            avant: date(cible), apres: date(suivante.d) + ' · ' + ((suivante.x.nom && suivante.x.nom.en) || ''), valeur: suivante.d.toISOString(), source: 'Bloc « Prochaines dates » du site' });
+        } else {
+          const cle = 'alerte:' + cible.toISOString();
+          if (!deja(cle)) ASS.propositions.push({ id: id(), cle, type: 'alerte', statut: 'attente', cree: new Date().toISOString(), titre: 'La soirée annoncée est passée',
+            texte: `La soirée du ${date(cible)} est finie et aucune date suivante n'est connue. Ajoute la prochaine date dans l'éditeur (bloc « Prochaines dates »). Le site affiche « Prochaine date bientôt annoncée » en attendant.`, source: 'Date du compte à rebours' });
+        }
+      }
+      const passees = dates.filter(o => o.d.getTime() + 7 * 36e5 < maintenant);
+      if (passees.length) {
+        const cle = 'agenda:' + passees.map(o => o.x._id || o.x.date).sort().join(',');
+        if (!deja(cle)) ASS.propositions.push({ id: id(), cle, type: 'agenda', statut: 'attente', cree: new Date().toISOString(), titre: 'Retirer de l\'agenda les dates passées',
+          avant: passees.map(o => o.x.date).join(' · '), apres: 'retirées de « Prochaines dates »', valeur: passees.map(o => ({ bloc: o.bloc, id: o.x._id, date: o.x.date })), source: 'Bloc « Prochaines dates » du site' });
+      }
+    }
+    if (ASS.reponses) {
+      F.forEach(f => {
+        if ((f.type !== 'reservation' && f.type !== 'contact') || f.statut || f.repondu) return;
+        const d = f.donnees || {}, cle = 'rep:' + f.date;
+        if (deja(cle) || !/^[^@\s<>"?&]+@[^@\s<>"?&]+\.[^@\s<>"?&]+$/.test(d.email || '')) return;
+        if (SENSIBLE.test((d.message || '') + ' ' + (d.type || ''))) {
+          ASS.propositions.push({ id: id(), cle, type: 'alerte', statut: 'attente', cree: new Date().toISOString(), titre: 'Demande sensible : à traiter en personne', texte: `${d.nom || '?'} (${d.email}) : « ${String(d.message || '').slice(0, 200)} ». Pas de brouillon automatique pour ce genre de demande.`, source: 'Demande du site' });
+          return;
+        }
+        ASS.propositions.push({ id: id(), cle, type: 'reponse', statut: 'attente', cree: new Date().toISOString(), titre: 'Réponse à ' + (d.nom || d.email),
+          a: d.email, objet: f.type === 'reservation' ? 'Gasolina · ' + ({ table: 'Table', birthday: 'Birthday', guestlist: 'Guestlist' }[d.type] || 'Request') : 'Gasolina', texte: brouillonReponse(f), ref: f.date, langue: f.langue === 'es' ? 'es' : 'en', source: 'Demande du site du ' + date(f.date) });
+      });
+    }
+    ASS.derniere = new Date().toISOString();
+    await ecrit('assistant', ASS);
+    return ASS.propositions.length - avant;
+  }
+  const enAttente = () => ASS.propositions.filter(x => x.statut === 'attente');
+  let retourAssistant = '';
+  function assistant() {
+    const att = enAttente(), hist = ASS.propositions.filter(x => x.statut !== 'attente').slice(-8).reverse();
+    return `${DEMO}<h1>Assistant Claude</h1><p class="intro">Claude garde les dates du site à jour et prépare les réponses aux demandes de contact. Il propose, tu valides : rien n'est publié et aucun e-mail ne part sans ton clic.</p>
+      <div class="grille2"><div class="carte"><span class="note">COMPTE CLAUDE DU PROPRIÉTAIRE</span>
+        <div>${ASS.connecte ? `<span class="badge vert">Connecté (simulation) depuis le ${e(date(ASS.connecte))}</span>` : '<span class="badge">Non connecté</span>'}</div>
+        <p class="note">Sur le vrai site, le propriétaire colle ici la clé d'API de SON compte Claude Console (console Anthropic, pas l'abonnement claude.ai). Elle part au serveur, qui la garde chiffrée et ne la réaffiche jamais ; il peut la remplacer ou la déconnecter lui-même. Coût du mois et plafond affichés ici [À CONFIRMER].</p>
+        <p class="note"><b>Démo : ne colle aucune vraie clé.</b> Le bouton simule seulement la connexion.</p>
+        <div class="actions">${ASS.connecte ? '<button class="btn petit danger" data-deconnecte>Déconnecter</button>' : '<button class="btn petit plein" data-connecte-claude>Simuler la connexion</button>'}</div>
+        <p class="note">Dernière exécution : ${ASS.derniere ? e(date(ASS.derniere)) : 'jamais'}</p></div>
+      <div class="carte"><span class="note">TÂCHES</span>
+        <label class="porte" style="text-transform:none;letter-spacing:0;color:var(--creme);font-size:15px"><input type="checkbox" data-ass="dates" ${ASS.dates ? 'checked' : ''}> Garder les dates à jour</label>
+        <label class="porte" style="text-transform:none;letter-spacing:0;color:var(--creme);font-size:15px"><input type="checkbox" data-ass="reponses" ${ASS.reponses ? 'checked' : ''}> Préparer les réponses aux demandes</label>
+        <button class="btn plein" data-lance style="align-self:flex-start">▶ Lancer l'assistant maintenant</button><p class="note" data-ass-retour>${e(retourAssistant)}</p>
+        <p class="note">Démo : des règles simples remplacent Claude (date passée → date suivante de l'agenda ; brouillon d'après un modèle). Sur le vrai site, l'assistant passe chaque nuit et à chaque nouvelle demande.</p></div></div>
+      <h2>À valider (${att.length})</h2>${att.length ? `<div class="courriers">${att.map(carteProp).join('')}</div>` : '<p class="vide">Aucune proposition en attente.</p>'}
+      ${hist.length ? `<h2>Historique</h2><div class="tableau"><table class="repli"><tbody>${hist.map(x => `<tr><td>${e(date(x.fait || x.cree))}</td><td>${e(x.titre)}</td><td><span class="badge ${x.statut === 'validee' ? 'vert' : ''}">${x.statut === 'validee' ? 'validée' : 'refusée'}</span>${x.statut === 'validee' && x.type === 'reponse' ? ` <a class="btn petit" data-mailto href="${e(mailtoProp(x))}">✉ Ouvrir dans ma messagerie</a>` : ''}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
+  }
+  const mailtoProp = x => `mailto:${x.a}?subject=${encodeURIComponent(x.objet)}&body=${encodeURIComponent(x.texte)}`;
+  function carteProp(x) {
+    const ETI = { date: '📅 Date', agenda: '📅 Agenda', reponse: '✉ Réponse', alerte: '⚠ À savoir' };
+    return `<article class="courrier${x.type === 'alerte' ? '' : ' vedette'}" data-prop-id="${e(x.id)}"><div class="actions" style="justify-content:space-between;align-items:center"><span class="badge ${x.type === 'alerte' ? 'rouge' : 'or'}">${ETI[x.type]}</span><span class="note">${e(x.source)}</span></div>
+      <h3>${e(x.titre)}</h3>
+      ${x.type === 'date' || x.type === 'agenda' ? `<div class="deux"><div><span class="note">AVANT</span><div>${e(x.avant)}</div></div><div><span class="note">APRÈS</span><div><b>${e(x.apres)}</b></div></div></div>` : ''}
+      ${x.type === 'alerte' ? `<p>${e(x.texte)}</p>` : ''}
+      ${x.type === 'reponse' ? `<div class="note">À : ${e(x.a)} · Objet : ${e(x.objet)} · ${x.langue === 'es' ? 'espagnol' : 'anglais'}</div><textarea data-prop-texte="${e(x.id)}" rows="9">${e(x.texte)}</textarea>` : ''}
+      <div class="actions">${x.type === 'alerte' ? `<button class="btn petit" data-prop-ok="${e(x.id)}">C'est noté</button>` : `<button class="btn petit plein" data-prop-ok="${e(x.id)}">${x.type === 'reponse' ? 'Valider la réponse' : 'Valider'}</button><button class="btn petit" data-prop-non="${e(x.id)}">Refuser</button>`}</div>
+      <p class="note" data-prop-err="${e(x.id)}"></p></article>`;
+  }
+  async function valideProp(x) {
+    if (x.type === 'reponse') {
+      const ta = document.querySelector(`[data-prop-texte="${CSS.escape(x.id)}"]`); if (ta) x.texte = ta.value.slice(0, 5000);
+      if (/\[À COMPLÉTER/i.test(x.texte)) return 'Complète d\'abord les passages [À COMPLÉTER] : Claude ne devine jamais un prix ni une disponibilité.';
+      const f = F.find(y => y.date === x.ref); if (f) { f.repondu = new Date().toISOString(); await ecrit('formulaires', F); }
+    }
+    if (x.type === 'date') {
+      const reg = (await lit('reglages')) || {}; reg.date = x.valeur; await ecrit('reglages', reg); R = reg;
+    }
+    if (x.type === 'agenda') {
+      const reg = (await lit('reglages')) || {};
+      for (const v of x.valeur) { const b = (reg.blocs || []).find(y => y.id === v.bloc); if (b && b.d.dates) b.d.dates = b.d.dates.filter(d => (v.id ? d._id !== v.id : d.date !== v.date)); }
+      await ecrit('reglages', reg); R = reg;
+    }
+    x.statut = 'validee'; x.fait = new Date().toISOString();
+    await ecrit('assistant', ASS); return '';
+  }
+
   /* ---------- rendu ---------- */
   const SECTIONS = [
-    ['apercu', 'Vue d\'ensemble'], ['boite', 'Boîte de réception'], ['emails', 'E-mails'], ['audience', 'Membres & abonnés'], ['demandes', 'Demandes'], ['boutique', 'Boutique'],
+    ['apercu', 'Vue d\'ensemble'], ['boite', 'Boîte de réception'], ['assistant', 'Assistant Claude'], ['emails', 'E-mails'], ['audience', 'Membres & abonnés'], ['demandes', 'Demandes'], ['boutique', 'Boutique'],
     ['guestlist', 'Guestlist'], ['votes', 'Votes'], ['communaute', 'Modération'], ['equipe', 'Équipe'], ['outils', 'Outils & légal']];
   let section = (location.hash || '#apercu').slice(1);
   let brouillon = null;                         // campagne en cours d'écriture
 
   function coquille(contenu) {
-    const pastille = { boite: BOITE.filter(aMettreEnAvant).length, demandes: nouvellesDemandes(), communaute: signalementsOuverts(), boutique: commandes().filter(c => !c.statut || c.statut === 'a-preparer').length };
+    const pastille = { boite: BOITE.filter(aMettreEnAvant).length, assistant: enAttente().length, demandes: nouvellesDemandes(), communaute: signalementsOuverts(), boutique: commandes().filter(c => !c.statut || c.statut === 'a-preparer').length };
     app.innerHTML = `<div class="appli"><nav class="cote" aria-label="Sections">
       <div class="logo">GASOLINA</div><div class="sous-logo">Tableau de bord</div>
       ${SECTIONS.filter(([k]) => PEUT[role](k)).map(([k, n]) => `<a class="nav${k === section ? ' actif' : ''}" href="#${k}">${e(n)}${pastille[k] ? `<span class="n">${pastille[k]}</span>` : ''}</a>`).join('')}
@@ -161,7 +283,7 @@
   function affiche() {
     if (!role || !PEUT[role]) return ecranAcces();   // pas (ou plus) connecté : écran de connexion, jamais de plantage
     if (!PEUT[role](section)) section = SECTIONS.find(([k]) => PEUT[role](k))[0];
-    const f = { apercu, boite, emails, audiencePage, demandes, boutique, guestlist, votes, communaute, equipe, outils }[section === 'audience' ? 'audiencePage' : section];
+    const f = { apercu, boite, assistant, emails, audiencePage, demandes, boutique, guestlist, votes, communaute, equipe, outils }[section === 'audience' ? 'audiencePage' : section];
     coquille(f ? f() : '');
     document.title = 'Gasolina · ' + (SECTIONS.find(([k]) => k === section) || ['', ''])[1];
   }
@@ -350,6 +472,7 @@
     if (t.matches('[data-b]')) { litBrouillon(); affiche(); }
     if (t.matches('[data-statut]')) { F[+t.dataset.statut].statut = t.value; await ecrit('formulaires', F); affiche(); }
     if (t.matches('[data-statut-cmd]')) { F[+t.dataset.statutCmd].statut = t.value; await ecrit('formulaires', F); affiche(); }
+    if (t.matches('[data-ass]')) { ASS[t.dataset.ass] = t.checked; await ecrit('assistant', ASS); }
     if (t.matches('[data-corrige]')) {
       const m = BOITE.find(x => x.id === t.dataset.corrige);
       if (m && CATS[t.value]) { m.tri = Object.assign({}, m.tri, { categorie: t.value, action: CATS[t.value].action, pourquoi: 'Corrigé par l\'admin (était : ' + CATS[m.tri.categorie].nom + ').', corrige: true }); await ecrit('boite', BOITE); affiche(); }
@@ -423,6 +546,15 @@
       const mail = document.querySelector('[data-eq-mail]').value.trim().toLowerCase(), r = document.querySelector('[data-eq-role]').value;
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail) || mail === compte.email || EQ.some(x => x.email === mail)) { document.querySelector('[data-eq-err]').textContent = 'E-mail invalide ou déjà dans l\'équipe.'; return; }
       EQ.push({ email: mail, role: ROLES[r] ? r : 'porte' }); await ecrit('equipe', EQ); affiche(); return;
+    }
+    if (d.connecteClaude !== undefined || d.deconnecte !== undefined) { ASS.connecte = d.deconnecte !== undefined ? null : new Date().toISOString(); await ecrit('assistant', ASS); affiche(); return; }
+    if (d.lance !== undefined) { const n = await lanceAssistant(); retourAssistant = n ? n + ' nouvelle' + (n > 1 ? 's' : '') + ' proposition' + (n > 1 ? 's' : '') + '.' : 'Rien de nouveau à proposer.'; affiche(); return; }
+    if (d.propOk || d.propNon) {
+      const x = ASS.propositions.find(y => y.id === (d.propOk || d.propNon)); if (!x) return;
+      if (d.propNon) { x.statut = 'refusee'; x.fait = new Date().toISOString(); await ecrit('assistant', ASS); affiche(); return; }
+      const err = await valideProp(x);
+      if (err) { document.querySelector(`[data-prop-err="${CSS.escape(x.id)}"]`).textContent = err; return; }
+      affiche(); return;
     }
     if (d.filtreBoite) { filtreBoite = d.filtreBoite; affiche(); return; }
     if (d.traiteMail || d.rouvre) { const m = BOITE.find(x => x.id === (d.traiteMail || d.rouvre)); if (m) m.statut = d.traiteMail ? 'traite' : 'nouveau'; await ecrit('boite', BOITE); affiche(); return; }

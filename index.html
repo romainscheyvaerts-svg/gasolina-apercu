@@ -83,6 +83,23 @@ nav.liens a:hover::after,nav.liens a.actif::after{transform:scaleX(1);transform-
   .logo{font-size:24px}
   header{padding-inline:16px}
 }
+/* téléphone : logo + compte + EN/ES + menu doivent tenir sans rien couper (iPhone SE 320 px compris) */
+@media (max-width:480px){
+  header{gap:8px;padding-inline:12px}
+  .droite{gap:8px}
+  .logo{font-size:clamp(17px,5.6vw,24px)}
+  .langues button{min-width:36px}
+  header .cm-compte{width:36px;min-width:36px}
+  #ouvrir-menu{width:44px;height:44px;padding:0;font-size:0;letter-spacing:0;display:flex;align-items:center;justify-content:center}
+  #ouvrir-menu::before{content:"";width:18px;height:12px;background:linear-gradient(currentColor 0 0) top/100% 2px no-repeat,linear-gradient(currentColor 0 0) center/100% 2px no-repeat,linear-gradient(currentColor 0 0) bottom/100% 2px no-repeat}
+}
+@media (max-width:360px){
+  header{gap:6px;padding-inline:10px}
+  .droite{gap:6px}
+  .logo{font-size:16px;letter-spacing:.03em}
+  .langues button{min-width:32px}
+  #ouvrir-menu{width:40px}
+}
 
 .menu-plein{position:fixed;inset:0;z-index:60;background:#0b0505;display:flex;flex-direction:column;justify-content:center;padding:90px 28px calc(28px + var(--bas));gap:2px;clip-path:circle(0% at calc(100% - 44px) 40px);transition:clip-path .7s cubic-bezier(.7,0,.2,1);visibility:hidden}
 .menu-plein.ouvert{clip-path:circle(150% at calc(100% - 44px) 40px);visibility:visible}
@@ -162,6 +179,8 @@ h2{font-family:var(--titre);font-weight:900;font-size:clamp(46px,8vw,130px);line
 .rebours div{text-align:center;min-width:56px}
 .rebours strong{display:block;font-family:var(--titre);font-weight:900;font-size:clamp(40px,5vw,64px);line-height:1;font-variant-numeric:tabular-nums}
 .rebours small{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gris)}
+.rebours[hidden],.rebours-fin[hidden],.sur-titre[hidden]{display:none}
+.rebours-fin{font-family:var(--titre);font-weight:900;font-size:clamp(22px,3vw,34px);line-height:1.1;text-transform:uppercase;margin:6px 0 26px}
 .vagues{list-style:none;display:flex;flex-direction:column;gap:10px}
 .vague{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px;border-radius:14px;border:1px solid rgba(255,234,219,.14);background:rgba(255,234,219,.03)}
 .vague .nom{font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:14px}
@@ -437,6 +456,8 @@ footer .slogan{font-size:clamp(22px,3.4vw,44px)}
           <div><strong id="m">00</strong><small data-t="c.m">min</small></div>
           <div><strong id="s">00</strong><small data-t="c.s">sec</small></div>
         </div>
+        <p class="rebours-fin" data-t="next.live" hidden>It's on tonight</p>
+        <p class="rebours-fin" data-t="next.soon" hidden>Next date coming soon</p>
         <ul class="vagues">
           <li class="vague epuise"><div><div class="nom" data-t="w.early">Early birds</div><div class="etat" data-t="w.sold">Sold out</div></div><span class="prix" data-prix="10">€10</span></li>
           <li class="vague epuise"><div><div class="nom" data-t="w.first">First wave</div><div class="etat" data-t="w.sold">Sold out</div></div><span class="prix" data-prix="12">€12</span></li>
@@ -546,7 +567,7 @@ const T={
   'next.p3':'The last one of the year. Make it count.',
   'f.date':'Date','f.dateV':'Saturday 12 December 2026','f.hours':'Hours','f.venue':'Venue','f.age':'Age',
   'f.venueV':'C12 · Rue du Marché aux Herbes 116, 1000 Brussels','past.l1':'Bourse/Beurs Rooftop · Brussels','past.l2':'C12 · Brussels',
-  'next.starts':'Starts in','c.d':'days','c.h':'hours','c.m':'min','c.s':'sec',
+  'next.starts':'Starts in','next.live':'It\'s on tonight','next.soon':'Next date coming soon','c.d':'days','c.h':'hours','c.m':'min','c.s':'sec',
   'w.early':'Early birds','w.first':'First wave','w.second':'Second wave','w.last':'Last wave','w.sold':'Sold out','w.lastT':'Last tickets',
   'cta.xceed':'Get tickets on Xceed','cta.get':'Get tickets',
   'next.note':'Prices go up wave after wave. Non-refundable unless the organiser cancels the event.',
@@ -574,7 +595,7 @@ const T={
   'next.p3':'La última del año. Que valga la pena.',
   'f.date':'Fecha','f.dateV':'Sábado 12 de diciembre de 2026','f.hours':'Horario','f.venue':'Lugar','f.age':'Edad',
   'f.venueV':'C12 · Rue du Marché aux Herbes 116, 1000 Bruselas','past.l1':'Bourse/Beurs Rooftop · Bruselas','past.l2':'C12 · Bruselas',
-  'next.starts':'Empieza en','c.d':'días','c.h':'horas','c.m':'min','c.s':'seg',
+  'next.starts':'Empieza en','next.live':'Es esta noche','next.soon':'Próxima fecha muy pronto','c.d':'días','c.h':'horas','c.m':'min','c.s':'seg',
   'w.early':'Preventa','w.first':'Primera tanda','w.second':'Segunda tanda','w.last':'Última tanda','w.sold':'Agotado','w.lastT':'Últimas entradas',
   'cta.xceed':'Compra tus entradas en Xceed','cta.get':'Comprar entradas',
   'next.note':'Los precios suben con cada tanda. No reembolsable salvo cancelación del evento por el organizador.',
@@ -650,7 +671,12 @@ document.getElementById('piste-dj').innerHTML=tour+tour;
 /* ---------- Compte à rebours : 12/12/2026 23:00 heure de Bruxelles ---------- */
 let cible=new Date('2026-12-12T23:00:00+01:00').getTime();
 const deux=n=>String(n).padStart(2,'0');
-function rebours(){const r=Math.max(0,cible-Date.now());
+// après le début : « It's on tonight » pendant la soirée (7 h), puis « Next date coming soon » ; jamais un compteur figé à zéro
+function rebours(){const reste=cible-Date.now(),r=Math.max(0,reste),fini=reste<=0,enCours=fini&&Date.now()<cible+7*36e5;
+  const zone=document.querySelector('.rebours'),titre=document.querySelector('[data-t="next.starts"]');
+  if(zone)zone.hidden=fini;if(titre)titre.hidden=fini;
+  const live=document.querySelector('[data-t="next.live"]'),soon=document.querySelector('[data-t="next.soon"]');
+  if(live)live.hidden=!enCours;if(soon)soon.hidden=!fini||enCours;
   j.textContent=deux(Math.floor(r/864e5));h.textContent=deux(Math.floor(r/36e5)%24);
   m.textContent=deux(Math.floor(r/6e4)%60);s.textContent=deux(Math.floor(r/1e3)%60);}
 rebours();setInterval(rebours,1000);
